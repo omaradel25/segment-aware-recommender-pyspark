@@ -1,0 +1,5 @@
+model,PR_AUC,ROC_AUC,precision_buyers,recall_buyers,f1_buyers,top_decile_lift,accuracy,weighted_precision,weighted_recall,weighted_f1,cv_fit_sec
+Majority-class baseline,0.0453,0.5,0.0,0.0,0.0,1.0,0.9547,0.9114,0.9547,0.9325,
+Decision Tree,0.266,0.7869,0.3361,0.2957,0.3146,4.7365,0.9416,0.9382,0.9416,0.9398,115.0
+Random Forest,0.2861,0.8247,0.3283,0.3215,0.3249,4.9328,0.9394,0.9388,0.9394,0.9391,146.0
+GBT,0.2858,0.8286,0.2928,0.3607,0.3233,4.9573,0.9315,0.9386,0.9315,0.9349,304.3

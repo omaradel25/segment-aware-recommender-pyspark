@@ -1,0 +1,5 @@
+segment,test_revenue,eval_users,captured_Popularity,captured_Segment popularity,captured_ALS,captured_Segment-specific ALS,ALS_vs_popularity_%,SegALS_vs_ALS_%,ALS_share_of_test_revenue_%,ALS_share_of_captured_total_%,recommended_action
+At-Risk High-Value (C0),938715.5,1768,238894.8,227340.9,228531.6,210510.5,-4.3,-7.9,24.3,14.7,Win-back campaign with personalised ALS picks and a time-limited offer.
+Champions,2354714.6,2646,478955.9,487491.1,700485.3,710114.6,46.3,1.4,29.7,45.0,"Early access, loyalty rewards and bundle upsell using the top-lift rules."
+Browsers (no purchase),2625577.0,7040,421106.8,421106.8,470397.7,470397.7,11.7,0.0,17.9,30.2,Cart-abandonment reminders and segment best-sellers to get the first purchase.
+At-Risk High-Value (C1),878634.7,2478,132263.8,115844.2,157929.5,151620.4,19.4,-4.0,18.0,10.1,Win-back campaign with personalised ALS picks and a time-limited offer.

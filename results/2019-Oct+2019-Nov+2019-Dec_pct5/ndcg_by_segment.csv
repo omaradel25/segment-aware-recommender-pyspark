@@ -1,0 +1,5 @@
+segment,ALS,Popularity,Segment popularity,Segment-specific ALS,ALS_lift_vs_Popularity_%
+At-Risk High-Value (C0),0.1402,0.1177,0.1224,0.1341,19.1296
+At-Risk High-Value (C1),0.0777,0.0442,0.0526,0.0823,75.8867
+Browsers (no purchase),0.0896,0.0567,0.0568,0.0896,57.9244
+Champions,0.1782,0.1041,0.1092,0.1744,71.1178

@@ -1,0 +1,5 @@
+model,Precision@10,Recall@10,HitRate@10,NDCG@10,eval_users,Coverage
+Popularity,0.0204,0.1231,0.1732,0.0711,14084,0.0001
+Segment popularity,0.0217,0.1305,0.1817,0.0742,14084,0.0001
+ALS,0.0261,0.1634,0.2183,0.1106,14084,0.0028
+Segment-specific ALS,0.026,0.1613,0.2162,0.1099,14084,0.0061

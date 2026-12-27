@@ -1,0 +1,10 @@
+,count,pct_of_rows
+rows,8964274,100.0
+null_user_id,0,0.0
+null_product_id,0,0.0
+null_timestamp,0,0.0
+bad_price,15676,0.17
+bad_event_type,0,0.0
+null_category_code,2141678,23.89
+null_brand,1174754,13.1
+null_user_session,3,0.0

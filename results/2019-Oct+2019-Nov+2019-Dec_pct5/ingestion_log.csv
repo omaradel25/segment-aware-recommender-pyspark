@@ -1,0 +1,4 @@
+month,raw_rows,raw_size_mb,sampled_rows,sampled_size_mb,user_sample_pct,ingest_sec,source
+2019-Oct,42448764,1741.9,2135071,122.3,5,277.6,restored from Drive
+2019-Nov,67501979,2890.4,3416836,199.0,5,415.8,restored from Drive
+2019-Dec,67542878,2951.5,3412367,202.4,5,425.5,restored from Drive

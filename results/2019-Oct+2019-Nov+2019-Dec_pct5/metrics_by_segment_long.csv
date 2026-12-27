@@ -1,0 +1,17 @@
+segment,model,users,hit_rate,ndcg,precision,recall
+At-Risk High-Value (C0),Segment popularity,1777,0.2774,0.1224,0.0325,0.203
+At-Risk High-Value (C1),ALS,2513,0.1651,0.0777,0.0181,0.1268
+At-Risk High-Value (C0),ALS,1777,0.2606,0.1402,0.0303,0.2021
+Browsers (no purchase),ALS,7129,0.1624,0.0896,0.0175,0.1357
+At-Risk High-Value (C0),Popularity,1777,0.26,0.1177,0.0303,0.1893
+Browsers (no purchase),Popularity,7129,0.133,0.0567,0.0144,0.1077
+At-Risk High-Value (C1),Segment popularity,2513,0.1353,0.0526,0.015,0.104
+At-Risk High-Value (C0),Segment-specific ALS,1777,0.2454,0.1341,0.0279,0.1865
+Browsers (no purchase),Segment popularity,7129,0.133,0.0568,0.0144,0.1077
+Champions,Segment popularity,2665,0.2919,0.1092,0.0402,0.168
+Champions,Popularity,2665,0.2788,0.1041,0.037,0.1564
+Browsers (no purchase),Segment-specific ALS,7129,0.1624,0.0896,0.0175,0.1357
+At-Risk High-Value (C1),Popularity,2513,0.1142,0.0442,0.0129,0.085
+Champions,Segment-specific ALS,2665,0.3857,0.1744,0.0545,0.2441
+Champions,ALS,2665,0.3895,0.1782,0.0538,0.2464
+At-Risk High-Value (C1),Segment-specific ALS,2513,0.1683,0.0823,0.0184,0.1284

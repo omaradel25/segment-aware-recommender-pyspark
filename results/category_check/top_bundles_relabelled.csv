@@ -1,0 +1,11 @@
+if_buys,then_also_buys,support,confidence,lift,if_buys_modal,then_also_buys_modal,if_buys_first,then_also_buys_first
+1005106 (construction.tools.light),1005135 (construction.tools.light),0.001,0.333,33.667,1005106 (electronics.smartphone),1005135 (electronics.smartphone),1005106 (electronics.smartphone),1005135 (electronics.smartphone)
+1005135 (construction.tools.light),1005106 (construction.tools.light),0.001,0.143,33.667,1005135 (electronics.smartphone),1005106 (electronics.smartphone),1005135 (electronics.smartphone),1005106 (electronics.smartphone)
+1801881 (appliances.personal.massager),1004870 (construction.tools.light),0.002,0.342,13.665,1801881 (electronics.video.tv),1004870 (electronics.smartphone),1801881 (electronics.video.tv),1004870 (electronics.smartphone)
+4804055 (sport.bicycle),4804056 (sport.bicycle),0.002,0.298,12.857,4804055 (electronics.audio.headphone),4804056 (electronics.audio.headphone),4804055 (electronics.audio.headphone),4804056 (electronics.audio.headphone)
+4804056 (sport.bicycle),4804055 (sport.bicycle),0.002,0.104,12.857,4804056 (electronics.audio.headphone),4804055 (electronics.audio.headphone),4804056 (electronics.audio.headphone),4804055 (electronics.audio.headphone)
+1004237 (construction.tools.light),1002544 (construction.tools.light),0.003,0.409,10.712,1004237 (electronics.smartphone),1002544 (electronics.smartphone),1004237 (electronics.smartphone),1002544 (electronics.smartphone)
+1004250 (construction.tools.light),1004249 (construction.tools.light),0.001,0.27,10.218,1004250 (electronics.smartphone),1004249 (electronics.smartphone),1004250 (electronics.smartphone),1004249 (electronics.smartphone)
+1004750 (construction.tools.light),1004836 (construction.tools.light),0.002,0.16,8.483,1004750 (electronics.smartphone),1004836 (electronics.smartphone),1004750 (electronics.smartphone),1004836 (electronics.smartphone)
+1004836 (construction.tools.light),1004750 (construction.tools.light),0.002,0.113,8.483,1004836 (electronics.smartphone),1004750 (electronics.smartphone),1004836 (electronics.smartphone),1004750 (electronics.smartphone)
+1002633 (electronics.smartphone),1002544 (construction.tools.light),0.003,0.25,6.546,1002633 (electronics.smartphone),1002544 (electronics.smartphone),1002633 (electronics.smartphone),1002544 (electronics.smartphone)
