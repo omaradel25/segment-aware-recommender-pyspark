@@ -13,7 +13,7 @@
   "cluster_label": "Colab local[*]",
   "shuffle_partitions": 16,
   "python": "3.13.18",
-  "started": "2026-12-26T15:47:07",
+  "started": "2026-12-27T05:29:21",
   "raw_rows_all_months": 177493621,
   "sampled_rows": 8964274,
   "clean_rows": 8935943,
@@ -27,14 +27,10 @@
   "best_classifier": "Random Forest",
   "best_als_params": {
     "rank": 50,
-    "reg": 0.2,
+    "reg": 0.5,
     "alpha": 3
   },
-  "restored_from_first_run": [
-    "classification_results",
-    "als_tuning"
-  ],
-  "finished": "2026-12-26T18:41:12",
+  "finished": "2026-12-27T09:25:50",
   "split_fraction": 0.8,
   "top_k": 10,
   "exclude_seen": false,

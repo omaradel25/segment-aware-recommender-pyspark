@@ -9,7 +9,7 @@ An end-to-end, leakage-free PySpark pipeline on the REES46 multi-category e-comm
 | Path | Content |
 |---|---|
 | `notebooks/segment_aware_recommender_pyspark.ipynb` | The full pipeline (run top to bottom, best on Google Colab) |
-| `paper/main.tex`, `paper/main_concise.tex` | The paper in LaTeX: full version (18 pages) and concise version (11 pages), with `figures/` and the compiled PDFs |
+| `paper/main.tex`, `paper/main_concise.tex` | The paper in LaTeX: full version (19 pages) and concise version (11 pages), with `figures/` and the compiled PDFs |
 | `results/2019-Oct+2019-Nov+2019-Dec_pct5/` | Tables and figures of the final run (Oct-Dec 2019, 5% user sample); the paper's numbers come from here |
 | `results/category_check/` | Evidence for the December catalog re-labelling that the pipeline corrects (see `results/README.md`) |
 | `docs/` | Course requirements and paper template, project blueprint (business questions) and paper outline |

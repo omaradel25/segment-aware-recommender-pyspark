@@ -1,11 +1,11 @@
 setting,weights,NDCG,HitRate
 repeat allowed,Popularity (reference),0.0898,0.1962
 discovery only,Popularity (reference),0.0527,0.1181
-repeat allowed,"ALS, Default (view 1, cart 3, purchase 5)",0.1316,0.2436
-discovery only,"ALS, Default (view 1, cart 3, purchase 5)",0.0328,0.0847
-repeat allowed,"ALS, Balanced (view 1, cart 2, purchase 3)",0.1314,0.2434
-discovery only,"ALS, Balanced (view 1, cart 2, purchase 3)",0.033,0.0845
-repeat allowed,"ALS, Purchase-heavy (view 1, cart 4, purchase 10)",0.1319,0.2444
-discovery only,"ALS, Purchase-heavy (view 1, cart 4, purchase 10)",0.0337,0.0861
-repeat allowed,"ALS, Purchase-only (purchase 1)",0.0684,0.1199
-discovery only,"ALS, Purchase-only (purchase 1)",0.0138,0.0422
+repeat allowed,"ALS, Default (view 1, cart 3, purchase 5)",0.1358,0.2496
+discovery only,"ALS, Default (view 1, cart 3, purchase 5)",0.0401,0.0985
+repeat allowed,"ALS, Balanced (view 1, cart 2, purchase 3)",0.1354,0.249
+discovery only,"ALS, Balanced (view 1, cart 2, purchase 3)",0.0408,0.0993
+repeat allowed,"ALS, Purchase-heavy (view 1, cart 4, purchase 10)",0.1363,0.2497
+discovery only,"ALS, Purchase-heavy (view 1, cart 4, purchase 10)",0.0399,0.0977
+repeat allowed,"ALS, Purchase-only (purchase 1)",0.0697,0.1243
+discovery only,"ALS, Purchase-only (purchase 1)",0.0156,0.0458

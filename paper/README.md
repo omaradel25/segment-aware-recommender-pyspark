@@ -1,6 +1,6 @@
 # Paper (LaTeX)
 
-`main.tex` is the full CMP735 paper (18 pages); `main_concise.tex` is a shorter version (11 pages; fewer tables and figures, same numbers). Compiled PDFs: `CMP735_D_A_Project.pdf` and `CMP735_D_A_Project_Concise.pdf` (template layout: A4, Times 13 pt, 1.5 spacing, sections 1-5 + references).
+`main.tex` is the full CMP735 paper (19 pages); `main_concise.tex` is a shorter version (11 pages; fewer tables and figures, same numbers). Compiled PDFs: `CMP735_D_A_Project.pdf` and `CMP735_D_A_Project_Concise.pdf` (template layout: A4, Times 13 pt, 1.5 spacing, sections 1-5 + references).
 All numbers come from the results of the 3-month run (Oct-Dec 2019, 5% user sample).
 
 ## Build
