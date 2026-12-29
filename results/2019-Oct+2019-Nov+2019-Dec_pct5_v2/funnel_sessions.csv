@@ -1,0 +1,2 @@
+sessions,with_view,view_then_cart,view_then_cart_then_purchase,view_then_purchase,purchase_without_prior_view,session_view_to_cart_%,session_cart_to_purchase_%,session_view_to_purchase_%,purchase_sessions_without_prior_cart_%
+1962725,1961963,215710,95571,119163,719,10.9946,44.3053,6.0737,19.7981

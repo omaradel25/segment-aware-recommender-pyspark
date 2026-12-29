@@ -1,0 +1,5 @@
+segment,eval_users,ALS,Popularity,Recent interactions,Segment popularity,Segment-specific ALS,ALS_lift_vs_Popularity_%,ALS_lift_vs_RecentInteractions_%
+Browsers (no purchase),7129,0.1723,0.133,0.2199,0.133,0.1723,29.5359,-21.6837
+Champions,2665,0.3917,0.2788,0.4443,0.2919,0.382,40.5114,-11.8243
+Lapsed (heavy browsing),2515,0.1646,0.1145,0.2187,0.1356,0.1666,43.75,-24.7273
+Lapsed (light browsing),1775,0.2856,0.2597,0.3177,0.2772,0.2586,9.9783,-10.1064

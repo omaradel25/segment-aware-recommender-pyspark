@@ -1,0 +1,86 @@
+\subsection{User features and segmentation}
+For each user with at least one event before a cutoff, we compute recency
+(days since the last purchase), frequency (number of sessions with a purchase)
+and monetary value (total spend), together with counts of views, carts,
+purchases and sessions, active days, distinct categories and brands, tenure,
+days since the last event of any type, funnel ratios (carts per view,
+purchases per cart, events per session) and price features (mean and maximum
+viewed price, mean purchase price).
+
+Users without a purchase before $T$ have no recency or spend and would pull
+the cluster centers towards zero, so they form a separate \emph{Browsers}
+segment. The buyers are clustered on six features:
+recency, frequency, spend, views, carts and active days, each transformed with
+$\log(1+x)$ and scaled to unit variance. We compare K-Means and Bisecting
+K-Means for $k = 3, \dots, 8$ by the silhouette score and the within-cluster
+cost, and we compare the chosen clusters with rule-based RFM scores (quintiles
+of recency, frequency and spend, summed and cut into Low, Middle and Top).
+Clusters are named by comparing their mean recency, frequency and spend with
+the mean over all buyers.
+
+\subsection{Purchase prediction}
+The target is 1 if a user buys anything in the next 14.7 days, the length of
+the validation window. At prediction time only past labels exist, so the
+classifier is trained one window earlier than it is tested
+(Table~\ref{tab:clf-design}). No label from the test period is used for
+training or model selection.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Design of the purchase classifier.}
+\label{tab:clf-design}
+\begin{tabularx}{\textwidth}{lLL}
+\toprule
+ & Features from events & Label: any purchase in \\
+\midrule
+Training users & before the validation start (28 Nov) & the validation window, 28 Nov to $T$ \\
+Test users & before $T$ (13 Dec) & the 14.7 days after $T$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Users are drawn by a hash of their identifier, about 60,000 for training
+(60,338) and 60,000 for testing (59,722 of the 307,032 users known before
+$T$). The two remove-from-cart features are constant and are dropped, which
+leaves 18 features. Buyers are 2.87\% of the training users and 3.74\% of the
+test users. During training, buyers receive a weight of
+$\sqrt{(1-p)/p} = 5.82$, where $p$ is the training buyer rate. We tune a
+Decision Tree, a Random Forest and a gradient-boosted tree (GBT), each over
+four settings (tree depth and impurity; number of trees and minimum leaf size;
+number of iterations and depth), by three-fold cross-validation on the area
+under the precision--recall curve (PR-AUC). The folds are also assigned by a
+hash of the user identifier. The final model is the one with the highest
+cross-validated PR-AUC; test scores are only reported. Users are ranked by the
+predicted buyer probability.
+
+\subsection{Recommenders}
+Each pre-cutoff event receives a weight (view 1, cart 3, purchase 5). The
+weights of a user--product pair are summed, and the score of the pair is
+$\log(1 + \text{sum})$. We compare five recommenders, each producing a list of
+$K = 10$ products:
+\begin{itemize}
+  \item \textbf{Popularity}: the products with the highest total score;
+  \item \textbf{Segment popularity}: the same, computed within the user's
+  segment;
+  \item \textbf{Recent interactions}: the products the user viewed, carted or
+  bought most recently, topped up with popular products if there are fewer
+  than ten;
+  \item \textbf{ALS}: one implicit-feedback model~\cite{hu2008} for all users;
+  \item \textbf{Segment-specific ALS}: one ALS model per segment with the same
+  settings. A segment with fewer than 300 users, or with more than half of all
+  user--product pairs, uses the global model, because its own model would
+  have too little data or would be almost the same as the global one.
+\end{itemize}
+The ALS rank, regularization and confidence scaling~$\alpha$ are chosen on the
+validation window by NDCG@10 among four settings around the best one of an
+earlier, coarser search (five iterations for tuning, eight for the final
+models).
+
+\subsection{Product bundles}
+A basket is the set of distinct products bought in one session before $T$.
+Baskets with 2 to 20 products are kept; larger ones are treated as resellers
+or bots. FP-Growth~\cite{han2000} is run with a minimum support of ten baskets
+and a minimum confidence of 0.10, and rules with a lift above 1 are kept. A
+lift above 1 means that two products are bought together more often than
+their separate frequencies would suggest.

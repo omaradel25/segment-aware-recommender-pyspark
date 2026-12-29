@@ -1,0 +1,59 @@
+\section{Related Work}
+
+\subsection{Customer segmentation}
+Database marketing has long ranked customers by the recency, frequency and
+monetary value (RFM) of their purchases~\cite{hughes1994}. A common extension
+is to cluster customers on these variables so that groups emerge from the data
+instead of fixed score bands. K-Means is the usual choice. Bisecting K-Means,
+which splits one cluster at a time, performed as well as or better than
+K-Means in a study of document clustering~\cite{steinbach2000}. The number of
+clusters is often chosen with the silhouette coefficient~\cite{rousseeuw1987}
+together with the within-cluster cost. RFM values are strongly skewed, so they
+are usually log-transformed before clustering. We follow this practice, add
+browsing features, and keep the customers who have never bought apart from the
+clusters.
+
+\subsection{Purchase prediction}
+Predicting whether a visitor will buy is a binary classification task in which
+buyers are a small minority. Sakar et al.~\cite{sakar2019} predicted
+purchasing intention from session data with neural networks. When positives
+are rare, the precision--recall curve describes a classifier better than the
+ROC curve~\cite{davis2006}, and accuracy is uninformative because a model that
+predicts ``no purchase'' for everyone is almost always right. Random
+forests~\cite{breiman2001} and gradient-boosted trees~\cite{friedman2001} are
+strong models for tabular behavior features, and both are part of Spark
+MLlib~\cite{meng2016}. Unlike session-level studies, we predict at user level
+whether a customer will buy within the next two weeks.
+
+\subsection{Implicit-feedback recommendation and repeat purchases}
+Clickstreams contain actions rather than ratings. Hu et al.~\cite{hu2008}
+treat each action as a confidence-weighted sign of preference and fit a
+latent-factor model by alternating least squares; Koren et
+al.~\cite{koren2009} survey such matrix-factorization methods. Spark includes
+a distributed version of this algorithm~\cite{meng2016}. Association rules
+mined with FP-Growth~\cite{han2000} add item-to-item patterns. In both cases,
+the weights given to views, carts and purchases are a design choice that is
+rarely tested.
+
+Many purchases repeat or follow earlier interactions. Anderson et
+al.~\cite{anderson2014} found that how recently an item was consumed is a
+strong predictor of whether it is consumed again. Li et
+al.~\cite{li2023repetition} showed for sequential recommendation that
+recommending items the user already knows is much easier than recommending new
+ones, and that an overall average does not show this difference. A list of
+recently seen products is therefore a demanding baseline whenever repeat
+recommendations are allowed.
+
+\subsection{Offline evaluation}
+Top-N recommenders are measured with hit rate, precision, recall and
+rank-aware metrics such as NDCG~\cite{jarvelin2002}, often complemented by
+catalog coverage~\cite{ge2010}. Cremonesi et al.~\cite{cremonesi2010} showed
+that popularity lists are strong in top-N tasks, and Ferrari Dacrema et
+al.~\cite{dacrema2019} found that most of the neural recommenders they could
+reproduce were beaten by simple, well-tuned baselines. Hidasi and
+Czapp~\cite{hidasi2023} listed common flaws of offline evaluation, among them
+splits that leak information through time and rankings against a sample of
+items instead of the full catalog. Ekstrand et al.~\cite{ekstrand2018} found
+that recommendation accuracy differs between demographic groups of users. Our
+study uses a time-based split, ranks the full catalog, includes simple
+baselines, and reports every metric per customer segment.

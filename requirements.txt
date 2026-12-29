@@ -1,4 +1,3 @@
-# Colab already provides these; only needed for a local run (Java 17+ is also required)
 pyspark>=3.5
 pandas
 matplotlib

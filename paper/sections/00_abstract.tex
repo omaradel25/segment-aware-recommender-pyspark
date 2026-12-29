@@ -1,0 +1,20 @@
+\noindent Online stores record far more browsing than buying, and a few customers
+produce much of the revenue, so an average evaluation score can hide where a
+model helps and where it fails. We build a PySpark pipeline on three months of
+the public REES46 multi-category store logs (177.5 million events, of which a
+5\% sample of users gives 8.9 million) that segments customers, predicts who
+will buy in the next two weeks, recommends products with implicit-feedback
+alternating least squares (ALS), and mines product associations with
+FP-Growth. Every model uses only events before a split time, every result is
+reported per customer segment, and the recommenders are scored both on all
+later purchases and on products new to the user. K-Means found three groups of
+buyers, and 2.4\% of the users produced 61.8\% of the revenue before the split.
+A Random Forest ranked next-period buyers with a PR-AUC of 0.270, 7.2 times the
+buyer rate, and the 10\% of users it scored highest contained 51\% of the
+buyers. ALS beat a popularity list by 63\% in NDCG@10, with gains of 28\% to
+83\% across segments. However, a list of the products each user had interacted
+with most recently beat ALS by 24\% (NDCG@10 0.143 against 0.116) in every
+segment, and popularity beat ALS on products new to the user. One ALS model per
+segment did not improve on a single model. A personalized model should
+therefore be compared with simple, history-based baselines, segment by segment,
+before it is adopted.

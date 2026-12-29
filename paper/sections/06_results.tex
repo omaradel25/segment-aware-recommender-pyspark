@@ -1,0 +1,431 @@
+\subsection{Funnel and purchase timing (BQ1)}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Sampled events per month (revenue at sample scale).}
+\label{tab:monthly}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Month & Events & Users & Purchases & \makecell{Revenue\\(M\$)} & \makecell{Purchases\\per event} \\
+\midrule
+October 2019 & 2,130,504 & 151,252 & 37,627 & 11.66 & 1.77\% \\
+November 2019 & 3,402,493 & 184,857 & 46,384 & 14.11 & 1.36\% \\
+December 2019 & 3,402,946 & 229,275 & 58,540 & 17.37 & 1.72\% \\
+\midrule
+Total & 8,935,943 & 393,216 & 142,551 & 43.14 & 1.60\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Views are 94.4\% of all events, carts 4.0\% and purchases 1.6\%
+(Table~\ref{tab:monthly}). Of the 393,176 users who viewed a product, 21.6\%
+added one to the cart and 13.3\% bought. Because a purchase does not always
+pass through the cart, we follow each session in time order. Of the 1,961,963
+sessions with a view, 11.0\% contain a later cart event, and 44.3\% of those
+end with a purchase after the cart. Overall, 6.1\% of viewing sessions end in a
+purchase, and 19.8\% of the purchasing sessions have no cart event before the
+purchase, a direct ``buy now'' path. The largest loss is therefore before the
+cart: nine in ten viewing sessions never add a product.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=14.5cm]{figures/daily_activity.pdf}
+\caption{Events and revenue per day, with the fit, validation and test
+periods. Revenue is zero on 15 November while views triple, and unusually high
+on the next two days.}
+\label{fig:daily}
+\end{figure}
+
+Daily activity is stable in October and rises in November
+(Figure~\ref{fig:daily}). Between 15 and 17 November the number of events
+triples. On 15 November no purchase is recorded at all, while on 16 and 17
+November the revenue reaches \$1.19 million and \$2.96 million, against about
+\$0.35 million on a normal day. This pattern looks more like a logging gap
+followed by delayed records than like real demand, but the data cannot confirm
+either. Black Friday (29 November) shows only a small rise, to \$0.50 million
+against \$0.35 to \$0.40 million on the surrounding days. Activity rises
+again from 15 December, inside the test period, as the Christmas season
+begins.
+
+Purchases follow a clear daily cycle: 53.7\% of them
+happen between 05:00 and 12:59~UTC, with the most at 09:00, 08:00 and
+10:00~UTC, and the fewest at 23:00 and 00:00~UTC. Using one category per product
+(Section~3.1), electronics produce 79.2\% of the revenue of the ten largest
+departments, appliances 7.6\% and computers 6.4\%.
+
+\subsection{Customer segments (BQ2)}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Choice of the clustering algorithm and $k$ on the 40,175 buyers
+(silhouette: higher is better; cost: within-cluster sum of squares).}
+\label{tab:kselect}
+\begin{tabularx}{\textwidth}{cCCCC}
+\toprule
+$k$ & K-Means silhouette & K-Means cost & Bisecting silhouette & Bisecting cost \\
+\midrule
+3 & \textbf{0.384} & 136,720 & 0.254 & 148,366 \\
+4 & 0.372 & 121,044 & 0.286 & 125,471 \\
+5 & 0.344 & 109,433 & 0.270 & 115,628 \\
+6 & 0.342 & 98,445 & 0.231 & 110,213 \\
+7 & 0.318 & 93,263 & 0.243 & 103,918 \\
+8 & 0.285 & 89,122 & 0.253 & 96,751 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+K-Means reached a higher silhouette than Bisecting K-Means for every $k$
+(Table~\ref{tab:kselect}). Its silhouette is highest at $k = 3$ (0.384) and
+falls as $k$ grows, while the cost declines without a clear elbow. The cluster
+structure is therefore moderate, and we chose K-Means with $k = 3$.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Segment profiles before $T$ and behavior after $T$. Shares are over
+the 307,032 users seen before $T$. Recency, purchase
+sessions (frequency), spend and views are segment means; revenue columns give
+the segment's share. Lapsed (light) and (heavy) refer to light and heavy
+browsing.}
+\label{tab:segments}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Segment & Users & \makecell{User\\share} & \makecell{Recency\\(days)} & \makecell{Purchase\\sessions} & \makecell{Spend\\(\$)} & Views & \makecell{Revenue\\before $T$} & \makecell{Revenue\\after $T$} & \makecell{Bought\\after $T$} \\
+\midrule
+Champions & 7,329 & 2.4\% & 17.5 & 5.74 & 2,593 & 114 & 61.8\% & 40.7\% & 36.4\% \\
+Lapsed (light) & 18,166 & 5.9\% & 34.9 & 1.24 & 421 & 12 & 24.9\% & 12.5\% & 9.8\% \\
+Lapsed (heavy) & 14,680 & 4.8\% & 33.6 & 1.39 & 280 & 96 & 13.4\% & 12.0\% & 17.1\% \\
+Browsers & 266,857 & 86.9\% & -- & 0 & 0 & -- & 0.0\% & 34.8\% & 2.7\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The three buyer clusters differ clearly (Table~\ref{tab:segments}). The
+\emph{Champions} are 2.4\% of the users seen before $T$. They bought in 5.7
+sessions on average, spent \$2,593 each, produced 61.8\% of the revenue before
+$T$, and 36.4\% of them bought again after $T$. The other two clusters both last
+bought about 34 days before $T$, mostly in one or two sessions, but they differ
+in browsing: the light browsers viewed about 12 products, the heavy browsers
+about 96. The heavy browsers were almost twice as likely to buy after $T$
+(17.1\% against 9.8\%), although they had spent less. Browsing intensity
+therefore carries information that RFM alone does not.
+
+The Browsers are 86.9\% of the users seen before $T$ and only 2.7\% of them
+bought after $T$, but because there are so many of them they produced 34.8\% of
+the revenue after $T$ (Table~\ref{tab:segments}). The Champions' share falls
+from 61.8\% to 40.7\%, but this does not mean that revenue became less
+concentrated: the Browsers had no revenue before $T$ by definition. Among the
+three buyer segments alone, the Champions hold 61.8\% before $T$ and 62.4\%
+after it. The comparison with RFM scores agrees with this picture: 89.5\% of
+the Champions fall into the RFM ``Top'' group, while the light browsers are
+spread over Low (39.1\%), Middle (49.6\%) and Top (11.3\%), and the heavy
+browsers over Low (46.9\%) and Middle (47.8\%). The clustering thus separates
+two groups that RFM scores mix.
+
+\subsection{Purchase prediction (BQ3)}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Next-period purchase prediction on 59,722 test users (buyer rate
+3.74\%). CV: cross-validated PR-AUC on the training users, used for model
+selection. Precision, recall and F1 refer to the buyer class at a threshold
+of 0.5.}
+\label{tab:clf}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Model & \makecell{CV\\PR-AUC} & PR-AUC & ROC-AUC & \makecell{Preci-\\sion} & Recall & F1 & \makecell{Top-\\decile lift} & \makecell{Accu-\\racy} & \makecell{Fit\\(s)} \\
+\midrule
+No-purchase baseline & -- & 0.037 & 0.500 & 0.000 & 0.000 & 0.000 & 1.00 & 0.963 & -- \\
+Decision Tree & 0.191 & 0.231 & 0.690 & 0.394 & 0.224 & 0.286 & 4.48 & 0.958 & 62 \\
+Random Forest & \textbf{0.225} & \textbf{0.270} & 0.831 & 0.412 & 0.219 & 0.286 & 5.09 & 0.959 & 80 \\
+GBT & 0.220 & 0.262 & \textbf{0.834} & 0.343 & 0.260 & 0.296 & \textbf{5.20} & 0.954 & 176 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The Random Forest had the highest cross-validated PR-AUC and was selected. On
+the test users it also had the highest PR-AUC (0.270), 7.2 times the buyer
+rate of a random ranking (Table~\ref{tab:clf}). The GBT was close (PR-AUC
+0.262) and slightly better on ROC-AUC and top-decile lift, so the two ensembles
+perform about equally. The single tree ranks users less well (ROC-AUC 0.690),
+because it assigns the same probability to all users in a leaf. The Random
+Forest's top-decile lift of 5.09 means that the 10\% of users with the highest
+scores contain 50.9\% of the buyers, a useful target list for a campaign. At
+the default threshold, 41\% of the flagged users bought and 22\% of the buyers
+were flagged. Accuracy is not informative here: predicting ``no purchase'' for
+everyone gives 0.963, more than any model. The test PR-AUC is higher than the
+cross-validated one partly because the test buyer rate is higher (3.74\%
+against 2.87\%); relative to its buyer rate, the cross-validated value
+(7.8 times) is similar.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=12.5cm]{figures/feature_importance.pdf}
+\caption{The twelve most important features of the Random Forest.}
+\label{fig:importance}
+\end{figure}
+
+Features that describe past purchases dominate (Figure~\ref{fig:importance}).
+Days since the last purchase is the most important feature (0.184); it also
+separates buyers from non-buyers, whose value is set to 999. It is followed by
+purchases per cart (0.141), the number of purchase events (0.137) and the
+number of purchase sessions (0.090). Together, the six purchase-based features
+in Figure~\ref{fig:importance} account for 69\% of the importance. Days since
+the last event of any type (0.076) adds recent browsing activity, while the
+number of views, categories and brands and the viewed prices carry little
+weight.
+
+\subsection{Recommendation quality (BQ4)}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Ranking quality at $K = 10$ on the test period. Repeat allowed:
+14,084 users. Discovery only: 11,201 users with an eligible purchase. The two
+blocks score different users and purchases and are not comparable with each
+other.}
+\label{tab:ranking}
+\begin{tabularx}{\textwidth}{lCCCCC}
+\toprule
+Model & Hit rate & NDCG & Precision & Recall & Coverage \\
+\midrule
+\multicolumn{6}{l}{\emph{Repeat allowed}} \\
+Popularity & 0.1732 & 0.0711 & 0.0204 & 0.1231 & 0.01\% \\
+Segment popularity & 0.1817 & 0.0742 & 0.0217 & 0.1305 & 0.01\% \\
+Recent interactions & \textbf{0.2745} & \textbf{0.1434} & \textbf{0.0322} & \textbf{0.2082} & 21.49\% \\
+ALS & 0.2267 & 0.1157 & 0.0275 & 0.1718 & 0.37\% \\
+Segment-specific ALS & 0.2218 & 0.1138 & 0.0268 & 0.1677 & 0.81\% \\
+\midrule
+\multicolumn{6}{l}{\emph{Discovery only}} \\
+Popularity & 0.1395 & 0.0587 & 0.0159 & 0.1030 & 0.02\% \\
+Segment popularity & \textbf{0.1428} & \textbf{0.0602} & \textbf{0.0162} & \textbf{0.1057} & 0.03\% \\
+ALS & 0.1195 & 0.0524 & 0.0134 & 0.0898 & 0.49\% \\
+Segment-specific ALS & 0.1151 & 0.0504 & 0.0129 & 0.0858 & 1.01\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+With repeats allowed, ALS improves on popularity by 62.7\% in NDCG@10 (0.1157
+against 0.0711), 30.9\% in hit rate and 39.6\% in recall (Table~\ref{tab:ranking}).
+Segment popularity is only slightly better than global popularity. The list of
+recent interactions, however, is the best model on every metric: its NDCG@10 of
+0.1434 is 24\% higher than that of ALS, and its hit rate of 0.2745 is 21\%
+higher. Its coverage is high because each user receives his or her own
+products. When only products new to the user count, the order changes again:
+popularity (NDCG 0.0587) and segment popularity (0.0602) beat ALS (0.0524), by
+12\% to 20\% depending on the metric and the list. A separate ALS model per segment
+was slightly worse than the global model in both settings, although it covered
+more of the catalog.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Hit rate / NDCG at $K = 10$ per segment (repeat allowed). The
+Browsers hold 65.8\% of the user--product pairs and are therefore served by the
+global ALS model in the segment-specific column.}
+\label{tab:segranking}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrccccc@{}}
+\toprule
+Segment & Users & Popularity & \makecell{Segment\\popularity} & \makecell{Recent\\interactions} & ALS & \makecell{Segment-\\specific ALS} \\
+\midrule
+Champions & 2,665 & 0.279 / 0.104 & 0.292 / 0.109 & \textbf{0.444 / 0.218} & 0.392 / 0.180 & 0.382 / 0.175 \\
+Lapsed (light) & 1,775 & 0.260 / 0.118 & 0.277 / 0.122 & \textbf{0.318 / 0.164} & 0.286 / 0.150 & 0.259 / 0.143 \\
+Lapsed (heavy) & 2,515 & 0.115 / 0.044 & 0.136 / 0.053 & \textbf{0.219 / 0.116} & 0.165 / 0.081 & 0.167 / 0.081 \\
+Browsers & 7,129 & 0.133 / 0.057 & 0.133 / 0.057 & \textbf{0.220 / 0.120} & 0.172 / 0.095 & 0.172 / 0.095 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=14.5cm]{figures/ranking_by_segment.pdf}
+\caption{Hit rate and NDCG at $K = 10$ per segment for popularity, ALS and
+recent interactions (repeat allowed).}
+\label{fig:segranking}
+\end{figure}
+
+The overall numbers hide large differences between segments
+(Table~\ref{tab:segranking}, Figure~\ref{fig:segranking}). The gain of ALS over
+popularity in NDCG ranges from 28\% for the lapsed light browsers to 83\% for
+the lapsed heavy browsers (73\% for the Champions and 68\% for the Browsers).
+The light browsers gain least because their histories are short and popular
+products already serve them well; segment popularity comes close to ALS for
+them. The Browsers gain 30\% in hit rate from ALS although they have never
+bought, so views alone carry useful signal. Recent interactions beat ALS in
+every segment, by 9\% in NDCG for the light browsers and by 33\% (hit rate)
+to 43\% (NDCG) for the heavy browsers. The per-segment ALS models did not
+beat the global model in any segment, except for a difference of 0.002 in the
+hit rate of the heavy browsers; for the light browsers they were clearly worse
+(0.259 against 0.286), probably because each model has fewer data to learn from.
+
+Every score is bounded by cold start. Of the 19,148 users who bought after $T$,
+14,084 had been seen before, so 26.4\% of the test buyers were new users that
+no model trained on the past can serve. Only 74.4\% of the purchased
+user--product pairs of the test period involve both a known user and a known
+product.
+
+\subsection{Tuning and sensitivity (BQ6)}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Experiments on the validation window (ALS with five iterations).
+The upper block varies the ALS settings with the default weights; the lower
+block varies the event weights with the selected settings (rank 50,
+regularization 0.5, $\alpha$ = 3).}
+\label{tab:validation}
+\begin{tabularx}{\textwidth}{lCCCCc}
+\toprule
+ & \multicolumn{2}{c}{Repeat allowed} & \multicolumn{2}{c}{Discovery only} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model or setting & NDCG & Hit rate & NDCG & Hit rate & Fit (s) \\
+\midrule
+Popularity & 0.0898 & 0.1962 & \textbf{0.0752} & \textbf{0.1587} & -- \\
+Recent interactions & \textbf{0.1807} & \textbf{0.3298} & -- & -- & -- \\
+ALS, rank 30, reg.\ 0.2, $\alpha$ 3 & 0.1216 & 0.2312 & 0.0494 & 0.1125 & 95 \\
+ALS, rank 50, reg.\ 0.2, $\alpha$ 3 & 0.1316 & 0.2436 & 0.0486 & 0.1138 & 164 \\
+ALS, rank 50, reg.\ 0.5, $\alpha$ 3 & 0.1358 & 0.2496 & 0.0593 & 0.1324 & 185 \\
+ALS, rank 50, reg.\ 0.2, $\alpha$ 1 & 0.1320 & 0.2397 & 0.0542 & 0.1225 & 179 \\
+\midrule
+Weights view 1, cart 3, purchase 5 & 0.1358 & 0.2496 & 0.0593 & 0.1324 & -- \\
+Weights view 1, cart 2, purchase 3 & 0.1354 & 0.2490 & 0.0603 & 0.1335 & -- \\
+Weights view 1, cart 4, purchase 10 & 0.1363 & 0.2497 & 0.0591 & 0.1313 & -- \\
+Purchases only & 0.0697 & 0.1243 & 0.0160 & 0.0431 & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On the validation window, the best ALS setting (rank 50, regularization 0.5,
+$\alpha$ = 3) reached an NDCG@10 of 0.1358, against 0.0898 for popularity and
+0.1807 for recent interactions (Table~\ref{tab:validation}), the same order as on
+the test period. Rank 50 beat rank 30 with repeats allowed (0.1316 against
+0.1216) but not in discovery, and a regularization of 0.5 beat 0.2 in both
+settings. The selected setting lies at the edge of the searched range
+for all three parameters, so a wider search might improve ALS further. In the
+discovery setting, no ALS setting or weighting reached popularity (0.0603 at
+best against 0.0752).
+
+The three weightings that include views and carts give almost the same scores
+(NDCG between 0.1354 and 0.1363 with repeats allowed, and between 0.0591 and
+0.0603 in discovery), so the exact weights matter little. Using purchases only halves
+the NDCG with repeats allowed and cuts it by almost three quarters in
+discovery. Most users have no purchase before the cutoff, so views and carts
+supply most of the signal.
+
+\subsubsection{Iteration and improvement.}
+The pipeline went through several versions. A first prototype used October
+only; extending it to three months on a free notebook required reading one
+month at a time and sampling users. Later reviews corrected the evaluation: product categories were fixed to the first label, the
+classifier was moved one window back and selected by cross-validation instead
+of test scores, the discovery setting was made to filter the ground truth as
+well as the lists, the session funnel was made to respect the order of events,
+and the recent-interactions baseline was added. The last change altered the
+main conclusion: before it, ALS appeared to be the best recommender with
+repeats allowed. Within the final run, each design choice is compared with
+alternatives: two clustering algorithms and six values of $k$, three
+classifiers with four settings each, four ALS settings, four event weightings,
+and one global against several per-segment ALS models.
+
+\subsection{Bundles and offline revenue (BQ5)}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Association rules with the highest lift, from 7,070 session baskets
+(product identifiers with the last part of the category code).}
+\label{tab:rules}
+\begin{tabularx}{\textwidth}{LLccc}
+\toprule
+If a customer buys & they also buy & Support & Confidence & Lift \\
+\midrule
+1005106 (smartphone) & 1005135 (smartphone) & 0.001 & 0.333 & 33.7 \\
+1005135 (smartphone) & 1005106 (smartphone) & 0.001 & 0.143 & 33.7 \\
+1801881 (TV) & 1004870 (smartphone) & 0.002 & 0.342 & 13.7 \\
+4804055 (headphone) & 4804056 (headphone) & 0.002 & 0.298 & 12.9 \\
+4804056 (headphone) & 4804055 (headphone) & 0.002 & 0.104 & 12.9 \\
+1004237 (smartphone) & 1002544 (smartphone) & 0.003 & 0.409 & 10.7 \\
+1004250 (smartphone) & 1004249 (smartphone) & 0.001 & 0.270 & 10.2 \\
+1004750 (smartphone) & 1004836 (smartphone) & 0.002 & 0.160 & 8.5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+FP-Growth found 42 rules with a lift above 1 in 7,070 baskets of 2 to 20
+products (Table~\ref{tab:rules}). The strongest rules link products of the same
+type, such as two smartphone models or two headphone models, with lifts between
+8 and 34 but supports of only 0.1\% to 0.3\% of the baskets. These are more
+likely variants or substitutes bought together than true bundles. A rule from
+a television to a smartphone (lift 13.7, confidence 0.34) is the only
+cross-category rule among the strongest. A rule and its reverse have the same
+lift but different confidence, so the direction with the higher confidence is
+the better trigger. With so few baskets, these rules are leads to check rather
+than findings.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Offline revenue captured by the top-10 lists (thousand \$, sample
+scale; repeat allowed). ``Test value'' is the value of all purchased pairs with
+a pre-split price.}
+\label{tab:revenue}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Segment & \makecell{Test\\value} & \makecell{Popu-\\larity} & \makecell{Segment\\popularity} & \makecell{Recent\\interactions} & ALS & \makecell{Segment-\\specific ALS} & \makecell{ALS vs.\\popularity} \\
+\midrule
+Champions & 2,354.7 & 479.0 & 487.5 & 677.5 & \textbf{702.6} & 697.2 & +46.7\% \\
+Lapsed (light) & 937.3 & 237.5 & 226.0 & \textbf{272.6} & 258.3 & 230.7 & +8.7\% \\
+Lapsed (heavy) & 880.0 & 133.6 & 117.2 & \textbf{162.2} & 161.5 & 148.2 & +20.9\% \\
+Browsers & 2,625.6 & 421.1 & 421.1 & \textbf{572.5} & 501.0 & 501.0 & +19.0\% \\
+\midrule
+Total & 6,797.6 & 1,271.2 & 1,251.8 & \textbf{1,684.8} & 1,623.3 & 1,577.2 & +27.7\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+ALS lists capture 27.7\% more offline revenue than popularity lists
+(Table~\ref{tab:revenue}), and recent interactions capture 32.5\% more. The gap
+between ALS and recent interactions is much smaller for revenue ($-$3.7\%) than
+for NDCG ($-$19\%), and for the Champions ALS captures the most revenue of all
+models (+3.7\% over recent interactions), although its hit rate is lower. ALS
+therefore tends to hit more expensive products. The Champions account for 43\%
+of the revenue that ALS captures, and the Browsers, because of their number,
+for 31\%. Even the best list captures only about a quarter (24.8\%) of the test
+value.
+
+\subsection{Scalability (BQ7)}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Runtime per stage on two cores after a warm-up run (ALS with three
+iterations).}
+\label{tab:scal}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}crrrrrr@{}}
+\toprule
+Users & Events & \makecell{Features\\(s)} & \makecell{Clustering\\(s)} & \makecell{ALS\\(s)} & \makecell{Total\\(s)} & \makecell{Events per\\second} \\
+\midrule
+25\% & 2,208,907 & 12.50 & 8.85 & 49.32 & 70.67 & 31,257 \\
+50\% & 4,421,849 & 23.24 & 7.14 & 83.51 & 113.90 & 38,823 \\
+75\% & 6,678,200 & 40.91 & 10.39 & 127.59 & 178.89 & 37,331 \\
+100\% & 8,935,943 & 56.27 & 11.50 & 178.95 & 246.71 & 36,220 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+When the data grow 4.0 times, from 2.2 to 8.9 million events, the runtime grows
+3.5 times, from 71 to 247 seconds (Table~\ref{tab:scal}). Throughput rises from 31,257 to 38,823 events per
+second between the two smallest sizes, as fixed costs are spread over more
+data, and then stays between 36,000 and 39,000. Beyond 50\% of the users the
+growth is therefore about linear. ALS takes 70\% to 73\% of the time at every
+size, feature building most of the rest, and clustering of the buyers only
+seconds. In the full run, the final global ALS model with eight iterations took
+424 seconds to fit, and the per-segment models 170 seconds to fit and score.
+All timings come from one machine and one run per size.

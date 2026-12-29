@@ -1,0 +1,5 @@
+segment,users,interaction_pairs,model
+Champions,7329,364119,own ALS
+Lapsed (light browsing),18166,112838,own ALS
+Browsers (no purchase),266857,2227676,global ALS (fallback)
+Lapsed (heavy browsing),14680,678801,own ALS

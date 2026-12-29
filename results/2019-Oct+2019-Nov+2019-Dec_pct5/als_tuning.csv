@@ -1,6 +1,0 @@
-model,params,ndcg,hit_rate,fit_sec
-Popularity (reference),-,0.0898,0.1962,0.0
-ALS,"{'rank': 30, 'reg': 0.2, 'alpha': 3}",0.1216,0.2312,235.7
-ALS,"{'rank': 50, 'reg': 0.2, 'alpha': 3}",0.1316,0.2436,358.7
-ALS,"{'rank': 50, 'reg': 0.5, 'alpha': 3}",0.1358,0.2496,371.0
-ALS,"{'rank': 50, 'reg': 0.2, 'alpha': 1}",0.132,0.2397,363.7

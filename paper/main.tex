@@ -1,434 +1,46 @@
-% CMP735 paper. Compile with pdflatex (Overleaf: main file main.tex); two runs are needed for the table/figure numbers.
 \documentclass[12pt,a4paper]{extarticle}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{mathptmx}                      % Times-like font (the template asks for Times New Roman)
-\usepackage[left=2.5cm,right=2.5cm,top=3cm,bottom=2.5cm,headheight=30pt]{geometry}
-\usepackage{graphicx,array,colortbl,xcolor,soul,url,fancyhdr,caption,setspace,booktabs}
-\usepackage[hidelinks]{hyperref}
-\definecolor{tblhead}{HTML}{D9E2EC}
-\sethlcolor{yellow}
-\renewcommand{\normalsize}{\fontsize{13}{15}\selectfont}   % template: Times 13 pt (applied when the document starts)
-\setstretch{1.5}                                            % template: 1.5 line spacing for the body
-\captionsetup{font={small,stretch=1.0},labelfont=bf,labelsep=colon,justification=centering}
-\captionsetup[table]{skip=3pt}
-\setlength{\parindent}{0.9cm}\setlength{\parskip}{3pt}
-\renewcommand{\thesection}{\arabic{section}.}
-\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{0pt}{10pt}{4pt}{\normalfont\normalsize\bfseries\MakeUppercase}}
-\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{4pt}{3pt}{\normalfont\normalsize\bfseries}}
-\makeatother
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[C]{\footnotesize\bfseries SEGMENT-AWARE RECOMMENDATION AND PURCHASE PROPENSITY WITH APACHE SPARK}
-\fancyfoot[C]{\thepage}
-\urlstyle{same}
-\renewcommand{\refname}{REFERENCES}
-\setlength{\emergencystretch}{3em}
+\input{utils/packages}
+
 \begin{document}
-\thispagestyle{fancy}
+\thispagestyle{firstpage}
+
 \begin{center}
-{\fontsize{16}{19}\selectfont\bfseries Segment-Aware Product Recommendation and Purchase Propensity Modeling on E-Commerce Clickstreams Using Apache Spark\par}
-\vspace{6pt}
+{\fontsize{18}{22}\selectfont\bfseries Segment-Aware Product Recommendation and Purchase Prediction on E-Commerce Clickstreams with Apache Spark\par}
+\vspace{10pt}
 {\normalsize Ahmed Elawam, Nada Zayed and Omar Adel\par}
-{\small Computer Engineering Department, Faculty of Engineering, Cairo University, Egypt\par}
+\vspace{2pt}
+{\normalsize Computer Engineering Department, Faculty of Engineering, Cairo University, Egypt\par}
 \end{center}
-\vspace{4pt}
+\vspace{6pt}
+
 \begin{singlespace}
 \noindent\textbf{ABSTRACT}\par\smallskip
-\noindent Offline evaluations of e-commerce recommender systems usually report one aggregate score, which can hide large differences between loyal buyers and the many visitors who only browse. This paper presents a leakage-free, end-to-end PySpark pipeline on the REES46 multi-category store logs (October--December 2019, 177.5 million raw events; a 5\% user sample of 9.0 million events from 393,216 users). The pipeline combines customer segmentation, next-period purchase prediction, implicit-feedback recommendation with Alternating Least Squares (ALS), and market-basket mining, and evaluates every step chronologically and separately for each customer segment. K-Means (k = 3, silhouette 0.384) outperformed Bisecting K-Means; the resulting segments, together with a separate Browsers segment, showed that 2.4\% of the users with history produced 61.8\% of the revenue before the split. A Random Forest predicted next-period buyers with a PR-AUC of 0.286 against a baseline of 0.045 (top-decile lift 4.9). ALS improved NDCG@10 over global popularity by 62.7\% overall, but the gain ranged from 28\% to 83\% across segments, per-segment ALS models did not beat a single model, and when already-seen products were removed popularity outperformed ALS. Only 74.4\% of test purchases were reachable offline, because 26.4\% of test buyers were new users. On a two-core machine the pipeline's runtime grew 2.8 times for 4.0 times more data.\par\smallskip
-\noindent\textbf{KEYWORDS:} customer segmentation, recommender systems, alternating least squares, purchase propensity, market-basket analysis, Apache Spark
+\input{sections/00_abstract}
+\par\medskip
+\noindent\textbf{KEYWORDS:} customer segmentation, recommender systems, alternating least
+squares, purchase prediction, offline evaluation, Apache Spark
 \end{singlespace}
 
-\section{INTRODUCTION}
-
-Online retailers record every product view, cart addition and purchase of their visitors. Recommender systems and association rules turn these implicit signals into product suggestions, and they are normally judged offline with a single accuracy score computed over all users. Such an average is misleading for retail data, where a small group of loyal customers produces a large share of the revenue while most visitors browse without buying. A model that serves the loyal group well and fails on casual visitors can still obtain a good overall score, and the failure only becomes visible when results are broken down by customer group.
-
-This work builds a reproducible, distributed analytics pipeline in Apache Spark that treats the customer segment as a first-class dimension of the analysis. We use three months of the public REES46 multi-category store logs and answer seven business questions: \textbf{BQ1} where the view--cart--purchase funnel loses customers and when purchases peak; \textbf{BQ2} which customer segments exist and which generate the revenue; \textbf{BQ3} who is likely to purchase in the next period and which signals predict it; \textbf{BQ4} whether personalized ALS recommendations beat popularity lists and for which segments; \textbf{BQ5} which products are bought together and how much revenue recommendations would capture per segment; \textbf{BQ6} how sensitive the results are to event weights and to repeat versus discovery recommendation; and \textbf{BQ7} how the pipeline scales with data volume.
-
-The contributions of the paper are as follows. (1) A leakage-free pipeline in which features, segments, ALS factors and association rules use only events before a split time, while labels and ground truth come from the period after it. (2) A hybrid segmentation that places users without any purchase in a separate Browsers segment and clusters the buyers, compared with rule-based RFM scores. (3) A per-segment evaluation of ranking quality, catalog coverage and offline revenue captured, together with a measurement of how much of the test period an offline recommender can reach at all. (4) Ablations of the implicit-feedback weights and of the repeat-versus-discovery setting. (5) A scalability study and a month-by-month ingestion design that lets the whole pipeline run on a free, time-limited cloud notebook.
-
-\section{RELATED WORK}
-
-\subsection{Customer segmentation and RFM analysis}
-
-Recency, frequency and monetary value (RFM) is a long-established way to rank customers in database marketing \cite{r2}. RFM scores are often combined with clustering to find groups that behave alike. K-Means is the usual choice, and Bisecting K-Means, which repeatedly splits the largest cluster, was found competitive with it on high-dimensional data \cite{r4}. The number of clusters is commonly chosen with the silhouette coefficient \cite{r3} and an elbow inspection of the within-cluster cost. Because RFM variables are strongly right-skewed, a logarithmic transform before clustering is standard practice. We follow this approach, but we also add browsing features and handle customers who have never bought separately.
-
-\subsection{Purchase prediction}
-
-Predicting whether a visitor will buy is a binary classification problem with a strong class imbalance. Studies on online shoppers use session behavior to predict purchasing intent \cite{r5}. When positives are rare, the precision--recall curve gives a more faithful picture than the ROC curve \cite{r6}, and accuracy can be misleading because a model that always predicts ``no purchase'' is already highly accurate. Tree ensembles such as Random Forests \cite{r7} and gradient-boosted trees \cite{r8} are strong baselines on tabular behavior features, and both are available in Spark MLlib \cite{r14}.
-
-\subsection{Implicit-feedback recommendation and basket mining}
-
-Clickstream data contain no ratings, only actions. Hu et al. \cite{r9} proposed treating such actions as confidence-weighted observations of a binary preference and fitting a latent-factor model by alternating least squares, a method that parallelizes naturally and is included in Spark \cite{r14}. Matrix factorization is surveyed in \cite{r10}. Association rules complement this with item-to-item patterns, and FP-Growth \cite{r11} finds frequent item sets without generating candidates. In both cases, the way different event types are weighted is a design choice that is rarely tested.
-
-\subsection{Offline evaluation of recommenders}
-
-Top-N recommenders are measured with hit rate, precision, recall and rank-aware metrics such as NDCG \cite{r13}. Cremonesi et al. \cite{r12} showed that non-personalized popularity lists are surprisingly strong baselines in top-N tasks, so any claim for a personalized model has to be made against them. Most studies still report aggregate numbers. Our work differs in that every metric is reported per customer segment, with the cold-start share of the test period stated explicitly, and in that the whole procedure is implemented as a distributed Spark pipeline \cite{r14,r15}.
-
-\section{PROPOSED APPROACH}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=15.5cm]{figures/pipeline.png}
-\caption{Overview of the leakage-free pipeline. All learning uses events before the split time T; the test period provides labels and ground truth.}
-\end{figure}
-
-\subsection{Dataset and preprocessing}
-
-We use the public REES46 multi-category store dataset \cite{r1} for October, November and December 2019. A row is one user event with the fields event time, event type (view, cart or purchase), product, category, brand, price, user and session identifiers. The three monthly files hold \textbf{177,493,621} events (7.6 GB compressed). No quantity field exists, so each purchase event is treated as one unit sold at the listed price. The October file contains no remove-from-cart events, and none appear in the other two months, so cart abandonment is studied through session-level funnels instead.
-
-Each month is processed separately: the compressed file is downloaded, read once with an explicit schema, reduced to a deterministic \textbf{5\% sample of users} (the hash of the user identifier modulo 100 is below 5), written as typed parquet, and the raw file is deleted. Sampling users instead of rows keeps every sampled customer's history complete in all months, which recency, session and split computations require. The sample holds 8,964,274 events (524 MB of parquet). We then removed 15,676 rows with a missing or non-positive price (0.17\%) and 12,655 exact duplicates, which retained 8,935,943 events (99.7\%) from 393,216 users, 171,595 products and 1,962,723 sessions. The category code is missing in 23.9\% of rows and the brand in 13.1\%; these rows were kept because the missing values are a property of the catalog, not of the user.
-
-One data problem needed a correction. The store re-labelled part of its catalog in December: for example the Apple smartphones 1002544, 1004237 and 1005106 carry the category electronics.smartphone (category identifier 2053013555631882655) in October and November but construction.tools.light (identifier 2232732093077520756) in December. In total 18.1\% of the products have more than one category code, and they account for 76.9\% of the purchase revenue. Read literally, the December labels would make construction goods the second-largest department (27.7\% of revenue) and would shrink electronics from about 84\% of the revenue in October and November to 8\% in December. We therefore give every product its first observed category. The corrected labels are used for the departments, the association-rule labels and the category-breadth feature of the purchase classifier; the segmentation and the recommenders do not use category codes.
-
-\subsection{Chronological split}
-
-Events are split at a time T = 2019-12-13 14:23 UTC. Everything before T is the train period, whose last part (from 2019-11-28 21:07 UTC) is a validation slice used only to tune and compare ALS settings. Everything after T up to 31 December 2019 is the test period. Features, segments, ALS factors, popularity lists and association rules are computed strictly from events before T (Figure 1). A user is labeled as a buyer if they purchase at least once after T, and the ground truth of the recommendation task is the set of products purchased after T. The split falls in mid-December, so the test period contains the pre-Christmas surge (Section 4.1), a known shift that we discuss in the limitations.
-
-\subsection{Features and customer segmentation}
-
-For every user seen before T we compute recency (days since the last purchase), frequency (distinct purchase sessions) and monetary value (total spend), as well as counts of views, carts and purchases, sessions, active days, distinct categories and brands, tenure, days since the last event of any type, funnel ratios (cart per view, purchase per cart) and price-affinity features. Users with no purchase before T form the \textbf{Browsers} segment (266,857 users, 86.9\%), so that non-buyers do not distort the monetary centroids. The 40,175 buyers are clustered on log-transformed, scaled recency, frequency, spend, views, carts and active days. We compare K-Means and Bisecting K-Means for k = 3 to 8 with the silhouette score and the within-cluster sum of squares, and we cross-tabulate the chosen clusters with rule-based RFM quintile scores.
-
-\subsection{Purchase propensity classification}
-
-The target is one if the user buys at least once after T. We train a Decision Tree, a Random Forest and a Gradient-Boosted Tree classifier inside a Spark ML Pipeline and tune each with three-fold cross-validation on the area under the precision--recall curve (PR-AUC). A random sample of 60,428 of the 307,032 users with history is used, of whom about 4.6\% are buyers. The buyer class is weighted by the square root of the class ratio during training, and constant features are dropped automatically. A 30\% hold-out set is evaluated with PR-AUC, ROC-AUC, the precision, recall and F1 of the buyer class, the lift in the top 10\% of scores, and accuracy, against a baseline that predicts no purchase for everybody.
-
-\subsection{Recommenders and basket mining}
-
-Pre-split events are weighted (view 1, cart 3, purchase 5), summed per user--product pair and transformed with log(1 + x). We compare four recommenders: \textbf{global popularity}, \textbf{segment popularity}, a \textbf{global ALS} model with implicit preferences, and \textbf{segment-specific ALS}, which fits one model per segment. A segment uses its own model only if it has at least 300 users and holds at most half of all interaction pairs; otherwise it reuses the global model, because it would be a near-copy of it. ALS hyper-parameters (rank, regularization and confidence scaling alpha) were chosen on the validation slice. Each model is evaluated in two settings: \textbf{repeat allowed}, where products the user has already seen may be recommended again (a reminder-style setting), and \textbf{discovery only}, where they are removed. Association rules come from FP-Growth on baskets formed by the distinct products bought in one session before T (two to 20 products), keeping rules with lift above one.
-
-\subsection{Evaluation protocol}
-
-For each user who bought after T and had history before T, the top-K list R (K = 10) is compared with the set G of products actually bought. We report hit rate (R and G share at least one product), precision and recall at K, NDCG at K \cite{r13}, and catalog coverage (distinct recommended products divided by the catalog size), overall and for each segment. The offline revenue captured by a model is the sum of the average pre-split price of the products that are both recommended and bought; it is a descriptive proxy, not a causal estimate of lift. Users first seen after T and products first bought after T cannot be recommended by any model trained on the past, so we report their shares as an upper limit on achievable scores.
-
-\subsection{Implementation and environment}
-
-The pipeline is a single PySpark notebook (Spark 4.2.1, 2 cores, 8g driver memory, 16 shuffle partitions) executed in one run on the free tier of Google Colab with a 12.7 GB memory limit. Because free sessions are time-limited, the sampled months and every finished table are stored on Google Drive; all results in this paper come from this single run, which took about four hours, with one sample, one split and fixed random seeds. The ALS grid used five iterations per fit, the ablation fits used five iterations, and the final models eight. Scalability runs use three ALS iterations because they measure runtime, not accuracy.
-
-\section{RESULTS}
-
-\subsection{Funnel and temporal patterns (BQ1)}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9.5}{11.2}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Sampled data volume per month (revenue in millions, sample scale).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.37cm}>{\centering\arraybackslash}p{2.56cm}>{\centering\arraybackslash}p{2.17cm}>{\centering\arraybackslash}p{2.17cm}>{\centering\arraybackslash}p{2.56cm}>{\centering\arraybackslash}p{2.75cm}}
-\hline
-\rowcolor{tblhead}\textbf{Month} & \textbf{Events} & \textbf{Users} & \textbf{Purchases} & \textbf{Revenue (M\$)} & \textbf{Purchases per event} \\ \hline
-2019-10 & 2,130,504 & 151,252 & 37,627 & 11.66 & 1.77\% \\
-2019-11 & 3,402,493 & 184,857 & 46,384 & 14.11 & 1.36\% \\
-2019-12 & 3,402,946 & 229,275 & 58,540 & 17.37 & 1.72\% \\
-Total & 8,935,943 & 393,216 & 142,551 & 43.14 & 1.60\% \\
-\hline
-\end{tabular}
-\end{table}
-
-Table 1 summarizes the sampled volume per month. Views make up 94.4\% of all events, carts 4.0\% and purchases 1.6\%. Of the 393,176 users who viewed a product, 84,801 (21.6\%) added a product to the cart and 52,368 (13.3\%) purchased. Event counts alone would suggest that 39.9\% of cart events end in a purchase, but purchases do not always pass through the cart, so we also measured the funnel per session. Of 1,961,962 sessions with a view, 11.0\% contain a cart event, 44.4\% of the sessions with a cart end in a purchase, 6.1\% of all viewing sessions end in a purchase, and 19.9\% of purchasing sessions contain no cart event, which points to direct buy-now flows. The main loss therefore occurs before the cart: nearly nine in ten viewing sessions never add a product, while fewer than six in ten cart sessions fail to buy.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=15.5cm]{figures/eda_daily.png}
-\caption{Events and revenue per day (sample scale). Revenue drops to almost zero on one day in mid-November and is several times higher on the next, a pattern that suggests a tracking gap followed by delayed logging rather than a demand peak; a second rise starts around 15 December.}
-\end{figure}
-
-As Figure 2 shows, daily activity is stable in October, rises in November, and is far higher in mid-November and again from mid-December, which is part of the test period. We found no separate Black Friday peak in this sample. Purchases follow a daily rhythm (Figure 3): 54\% of them occur between 05:00 and 12:59 UTC, with the highest counts at 09:00, 08:00 and 10:00 UTC, and the lowest between 00:00 and 01:00 UTC. Among purchases with a known category, electronics account for 79.2\% of revenue, appliances for 7.6\% and computers for 6.4\% (shares of the ten listed departments, using one category per product as explained in Section 3.1).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=15.5cm]{figures/eda_hour_dept.png}
-\caption{Purchases by hour of day (UTC) and the ten departments with the highest revenue (first-seen category per product).}
-\end{figure}
-
-\subsection{Customer segmentation (BQ2)}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9.5}{11.2}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Clustering model selection on the scaled buyer features.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.38cm}>{\centering\arraybackslash}p{3.28cm}>{\centering\arraybackslash}p{3.08cm}>{\centering\arraybackslash}p{3.48cm}>{\centering\arraybackslash}p{3.08cm}}
-\hline
-\rowcolor{tblhead}\textbf{k} & \textbf{K-Means silhouette} & \textbf{K-Means cost} & \textbf{Bisecting silhouette} & \textbf{Bisecting cost} \\ \hline
-3 & 0.3841 & 136,720 & 0.2538 & 148,366 \\
-4 & 0.3755 & 121,018 & 0.2862 & 125,471 \\
-5 & 0.3139 & 110,487 & 0.2695 & 115,628 \\
-6 & 0.3412 & 98,451 & 0.2309 & 110,213 \\
-7 & 0.3305 & 93,229 & 0.2428 & 103,918 \\
-8 & 0.3271 & 88,063 & 0.2530 & 96,751 \\
-\hline
-\end{tabular}
-\end{table}
-
-As Table 2 shows, K-Means gave the highest silhouette at every value of k, with 0.384 at k = 3, whereas the best value for Bisecting K-Means was 0.286 at k = 4. The silhouette is highest at k = 3 and does not recover for larger k, while the cost keeps falling without a clear elbow, so the structure is moderate and a small k is the most defensible choice. We selected K-Means with k = 3.
-
-\begin{table}[htbp]
-\centering
-\fontsize{8.5}{10.0}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Segment profiles and revenue concentration. Shares of revenue are computed over users with history before T. The notebook names both lapsed clusters ``At-Risk High-Value''; here C0 is the lapsed cluster with few views (light buyers) and C1 the one with many views (heavy browsers).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.82cm}>{\centering\arraybackslash}p{1.35cm}>{\centering\arraybackslash}p{1.16cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.16cm}>{\centering\arraybackslash}p{0.96cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{1.25cm}}
-\hline
-\rowcolor{tblhead}\textbf{Segment} & \textbf{Users} & \textbf{User share} & \textbf{Recency (days)} & \textbf{Purchases} & \textbf{Spend (\$)} & \textbf{Views} & \textbf{Revenue share before T} & \textbf{Revenue share after T} & \textbf{Bought after T} \\ \hline
-Champions & 7,338 & 2.4\% & 17.5 & 5.74 & 2,591 & 115 & 61.8\% & 40.7\% & 36.3\% \\
-Lapsed light buyers (C0) & 18,150 & 5.9\% & 34.9 & 1.24 & 421 & 12 & 24.8\% & 12.5\% & 9.8\% \\
-Lapsed heavy browsers (C1) & 14,687 & 4.8\% & 33.7 & 1.39 & 279 & 96 & 13.3\% & 12.0\% & 17.1\% \\
-Browsers (no purchase) & 266,857 & 86.9\% & -- & 0 & 0 & -- & 0.0\% & 34.8\% & 2.7\% \\
-\hline
-\end{tabular}
-\end{table}
-
-The three buyer clusters differ clearly (Table 3). The \textbf{Champions} are 2.4\% of users with history but bought 5.7 times on average with a mean spend of \$2,591, and they generated 61.8\% of the revenue before T and 40.7\% after T, and 36.3\% of them bought again. The two remaining buyer clusters are both lapsed (about 34 to 35 days since their last purchase) and have a low purchase count, but differ in browsing: the light buyers (C0) viewed about 12 products, the heavy browsers (C1) about 96. Heavy browsers returned more often (a 17.1\% chance of buying after T against 9.8\%), so browsing intensity carries information that RFM does not.
-
-The Browsers are 86.9\% of users with history and convert at only 2.7\% after T, yet because they are so numerous they account for 34.8\% of the post-split revenue, which makes first-purchase conversion an important lever. Revenue concentration was therefore not stable (Figure 4): the share of the Champions fell from 61.8\% to 40.7\%. A comparison with RFM quintile scores shows that the Champions cluster agrees well with the rule-based ``Top'' group (89.4\% of its users), while the two lapsed clusters are spread over the ``Low'' and ``Middle'' groups (39\% and 50\% for C0; 47\% and 48\% for C1), which indicates that the clustering uses the browsing features to separate groups that RFM treats alike.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=12.5cm]{figures/segments_revenue_share.png}
-\caption{Share of revenue per segment before and after the split time T.}
-\end{figure}
-
-\subsection{Purchase propensity (BQ3)}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9}{10.6}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Next-period purchase prediction on held-out users.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.41cm}>{\centering\arraybackslash}p{1.55cm}>{\centering\arraybackslash}p{1.55cm}>{\centering\arraybackslash}p{1.65cm}>{\centering\arraybackslash}p{1.55cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{1.55cm}>{\centering\arraybackslash}p{1.65cm}}
-\hline
-\rowcolor{tblhead}\textbf{Model} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Buyer precision} & \textbf{Buyer recall} & \textbf{Buyer F1} & \textbf{Top-decile lift} & \textbf{Accuracy} \\ \hline
-Majority-class baseline & 0.0453 & 0.5000 & 0.000 & 0.000 & 0.000 & 1.00 & 0.9547 \\
-Decision Tree & 0.2660 & 0.7869 & 0.336 & 0.296 & 0.315 & 4.74 & 0.9416 \\
-Random Forest & 0.2861 & 0.8247 & 0.328 & 0.322 & 0.325 & 4.93 & 0.9394 \\
-GBT & 0.2857 & 0.8286 & 0.293 & 0.361 & 0.323 & 4.96 & 0.9315 \\
-\hline
-\end{tabular}
-\end{table}
-
-Table 4 shows that Random Forest and GBT performed almost identically (PR-AUC 0.2861 and 0.2857; ROC-AUC 0.825 and 0.829). With a buyer rate of only 4.5\% in the test set, a PR-AUC of 0.286 is 6.3 times the value of a random ranking, and the 4.9-fold lift means that the 10\% of users with the highest scores contain almost five times as many buyers as an average sample. At the default threshold, about 33\% of flagged users are buyers and 32\% of buyers are found. Accuracy is not informative here: the model that predicts no purchase for everyone reaches 95.5\%, higher than the 93.9\% of the Random Forest, which trades some accuracy for finding buyers.
-
-The single Decision Tree is competitive on the ranking measures that matter for targeting: its PR-AUC of 0.266 and top-decile lift of 4.74 are close to those of the ensembles, although its ROC-AUC (0.787) is lower than theirs (0.825 and 0.829). The ensembles are preferable because their scores are smoother, which gives a finer ranking of users, and because the Random Forest and GBT reach the highest PR-AUC.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=11.5cm]{figures/classification_feature_importance.png}
-\caption{Feature importance of the Random Forest classifier.}
-\end{figure}
-
-Figure 5 shows that the most important feature is the share of cart additions that ended in a purchase (cart-to-purchase ratio), followed by the number of days since the last event of any type, total spend, the number of cart events and the number of purchases. The days-since-last-event feature describes recent activity of buyers and non-buyers alike and ranks second, ahead of the purchase-based recency, so a user's own recent funnel behavior matters more than raw volume. Product-breadth features such as the number of distinct categories and brands carry little weight. Together with Table 3, which shows that buying probability after T ranges from 2.7\% for Browsers to 36.3\% for Champions, this gives marketing a ranked target list.
-
-\subsection{Recommendation quality (BQ4)}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9.5}{11.2}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Overall ranking quality at K = 10 for 14,084 test buyers seen before T.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.08cm}>{\centering\arraybackslash}p{1.98cm}>{\centering\arraybackslash}p{1.98cm}>{\centering\arraybackslash}p{2.18cm}>{\centering\arraybackslash}p{1.98cm}>{\centering\arraybackslash}p{2.18cm}}
-\hline
-\rowcolor{tblhead}\textbf{Model} & \textbf{Hit rate} & \textbf{NDCG} & \textbf{Precision} & \textbf{Recall} & \textbf{Coverage} \\ \hline
-\textbf{Repeat allowed} &  &  &  &  &  \\
-Popularity & 0.1732 & 0.0711 & 0.0204 & 0.1231 & 0.01\% \\
-Segment popularity & 0.1817 & 0.0742 & 0.0217 & 0.1305 & 0.01\% \\
-ALS & 0.2267 & 0.1157 & 0.0275 & 0.1718 & 0.37\% \\
-Segment-specific ALS & 0.2199 & 0.1122 & 0.0265 & 0.1657 & 0.83\% \\
-\textbf{Discovery only} &  &  &  &  &  \\
-Popularity & 0.1110 & 0.0440 & 0.0127 & 0.0758 & 0.03\% \\
-Segment popularity & 0.1135 & 0.0452 & 0.0129 & 0.0779 & 0.03\% \\
-ALS & 0.0951 & 0.0381 & 0.0106 & 0.0633 & 0.52\% \\
-Segment-specific ALS & 0.0912 & 0.0365 & 0.0102 & 0.0596 & 1.10\% \\
-\hline
-\end{tabular}
-\end{table}
-
-In the repeat-allowed setting (Table 5), ALS reaches an NDCG@10 of 0.1157 against 0.0711 for global popularity, an improvement of 62.7\%, with 30.9\% more hits and 39.6\% higher recall. Segment popularity is only marginally better than global popularity (NDCG 0.0742), and a separate ALS model per segment gives no gain over the single model (0.1122 against 0.1157). ALS also recommends a much wider set of products: its lists cover 0.37\% of the catalog against 0.01\% for popularity. In the discovery-only setting the order reverses: popularity (NDCG 0.0440) beats ALS (0.0381), so a model trained on past interactions is a poor discoverer of new products, although its lists remain more diverse.
-
-\begin{table}[htbp]
-\centering
-\fontsize{8.5}{10.0}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Hit rate / NDCG at K = 10 per segment (repeat allowed). The Browsers segment is served by the global model in the segment-specific column.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.01cm}>{\centering\arraybackslash}p{1.08cm}>{\centering\arraybackslash}p{2.00cm}>{\centering\arraybackslash}p{2.00cm}>{\centering\arraybackslash}p{2.00cm}>{\centering\arraybackslash}p{2.00cm}>{\centering\arraybackslash}p{2.37cm}}
-\hline
-\rowcolor{tblhead}\textbf{Segment} & \textbf{Users} & \textbf{Popularity} & \textbf{Segment popularity} & \textbf{ALS} & \textbf{Segment ALS} & \textbf{ALS lift (HR / NDCG)} \\ \hline
-Champions & 2,667 & 0.279 / 0.104 & 0.292 / 0.109 & 0.392 / 0.180 & 0.380 / 0.169 & +40.5\% / +73.2\% \\
-Lapsed heavy browsers (C1) & 2,516 & 0.115 / 0.044 & 0.136 / 0.053 & 0.165 / 0.081 & 0.160 / 0.080 & +43.8\% / +83.2\% \\
-Lapsed light buyers (C0) & 1,772 & 0.260 / 0.118 & 0.278 / 0.123 & 0.286 / 0.150 & 0.256 / 0.141 & +10.0\% / +27.5\% \\
-Browsers (no purchase) & 7,129 & 0.133 / 0.057 & 0.133 / 0.057 & 0.172 / 0.095 & 0.172 / 0.095 & +29.5\% / +67.8\% \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=14.0cm]{figures/hit_rate_by_segment.png}
-\caption{Hit rate at K = 10 by segment and model.}
-\end{figure}
-
-The aggregate improvement hides large differences (Table 6, Figure 6). ALS is most useful for the Champions (hit rate 0.392 against 0.279, NDCG +73\%) and for the lapsed heavy browsers (C1), where the hit rate rises by 44\% and NDCG by 83\%, which fits the interpretation that users with rich histories have personal taste that popularity cannot capture. The lapsed light buyers (C0) gain least (hit rate 0.286 against 0.260, +10\%; NDCG +28\%): their histories are short and the popularity baseline is already strong, and segment popularity (0.278) comes close to ALS. The Browsers gain +30\% in hit rate and +68\% in NDCG, which shows that views alone carry usable signal even without a single purchase. A separate ALS model per segment did not beat the global model in any segment (hit rate 0.380 against 0.392 for the Champions, 0.160 against 0.165 for C1 and 0.256 against 0.286 for C0), which is plausible because splitting the data gives each model less to learn from.
-
-These scores are bounded by cold start. Of 19,148 users who bought after T, 14,084 had been seen before T, so 26.4\% of the test buyers are new users that no model trained on the past can serve, and only 74.4\% of the test user--product purchases involve both a known user and a known product.
-
-\subsection{Iteration and sensitivity (BQ6)}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9.5}{11.2}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{ALS grid search on the validation slice (five iterations per fit).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{6.08cm}>{\centering\arraybackslash}p{2.48cm}>{\centering\arraybackslash}p{2.68cm}>{\centering\arraybackslash}p{2.48cm}}
-\hline
-\rowcolor{tblhead}\textbf{Parameters} & \textbf{NDCG@10} & \textbf{Hit rate@10} & \textbf{Fit time (s)} \\ \hline
-rank: 30, reg: 0.2, alpha: 3 & 0.1216 & 0.2312 & 236 \\
-rank: 50, reg: 0.2, alpha: 3 & 0.1316 & 0.2436 & 359 \\
-rank: 50, reg: 0.5, alpha: 3 & 0.1358 & 0.2496 & 371 \\
-rank: 50, reg: 0.2, alpha: 1 & 0.1320 & 0.2397 & 364 \\
-\hline
-\end{tabular}
-\end{table}
-
-In Table 7, the best setting (rank 50, regularization 0.5, confidence scaling 3) reached an NDCG@10 of 0.1358 on the validation slice, against 0.0898 for popularity. Among neighboring settings, rank 50 beat rank 30 (0.1316 against 0.1216), a regularization of 0.5 beat 0.2 (0.1358 against 0.1316), and a confidence scaling of 1 gave a similar NDCG to 3 (0.1320 against 0.1316) with a lower hit rate (0.2397 against 0.2436). The larger rank cost about 1.5 times the fit time of rank 30 (359 s against 236 s) for a gain of 0.010 in NDCG. The best setting lies at the edge of the searched grid, so a wider search could improve it further.
-
-\begin{table}[htbp]
-\centering
-\fontsize{9}{10.6}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Event-weight ablation on the validation slice (rank 50, five ALS iterations).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{5.62cm}>{\centering\arraybackslash}p{2.17cm}>{\centering\arraybackslash}p{2.27cm}>{\centering\arraybackslash}p{2.27cm}>{\centering\arraybackslash}p{2.37cm}}
-\hline
-\rowcolor{tblhead}\textbf{Weights} & \textbf{NDCG (repeat)} & \textbf{Hit rate (repeat)} & \textbf{NDCG (discovery)} & \textbf{Hit rate (discovery)} \\ \hline
-Popularity (reference) & 0.0898 & 0.1962 & 0.0527 & 0.1181 \\
-Default (view 1, cart 3, purchase 5) & 0.1358 & 0.2496 & 0.0401 & 0.0985 \\
-Balanced (view 1, cart 2, purchase 3) & 0.1354 & 0.2490 & 0.0408 & 0.0993 \\
-Purchase-heavy (view 1, cart 4, purchase 10) & 0.1363 & 0.2497 & 0.0399 & 0.0977 \\
-Purchase-only (purchase 1) & 0.0697 & 0.1243 & 0.0156 & 0.0458 \\
-\hline
-\end{tabular}
-\end{table}
-
-In Table 8, the three weighting schemes that include views and carts perform almost identically (NDCG between 0.1354 and 0.1363), so the result is not sensitive to the exact weights. Using purchases only, however, almost halves quality (0.0697), because only a small fraction of users have a purchase history, and views and carts supply most of the signal. In the discovery-only regime, every ALS variant stays below popularity.
-
-The project was iterative. A first version, run on October only, gave an ALS NDCG@10 of 0.145 against 0.096 for popularity, an improvement of about 51\% on 2,748 evaluation users. The pipeline was then extended to three months and revised in several places: wider ALS and classifier grids, class weights, additional recency features, a majority-class baseline, session-level funnels, and the use of class probabilities instead of raw tree scores when ranking users for AUC. With three months and 14,084 evaluation users, the improvement of ALS over popularity is 63\%, which has the same direction as the first estimate and a similar order of magnitude. These versions differ in several respects, so the comparison is a plausibility check and not a controlled experiment.
-
-\subsection{Cross-sell bundles and offline revenue (BQ5)}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9}{10.6}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Association rules with the highest lift (item identifiers with the last part of the category code).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.08cm}>{\centering\arraybackslash}p{4.08cm}>{\centering\arraybackslash}p{2.08cm}>{\centering\arraybackslash}p{2.28cm}>{\centering\arraybackslash}p{1.68cm}}
-\hline
-\rowcolor{tblhead}\textbf{If a customer buys} & \textbf{They also buy} & \textbf{Support} & \textbf{Confidence} & \textbf{Lift} \\ \hline
-1005106 (smartphone) & 1005135 (smartphone) & 0.0010 & 0.333 & 33.7 \\
-1005135 (smartphone) & 1005106 (smartphone) & 0.0010 & 0.143 & 33.7 \\
-1801881 (tv) & 1004870 (smartphone) & 0.0020 & 0.342 & 13.7 \\
-4804055 (headphone) & 4804056 (headphone) & 0.0020 & 0.298 & 12.9 \\
-4804056 (headphone) & 4804055 (headphone) & 0.0020 & 0.104 & 12.9 \\
-1004237 (smartphone) & 1002544 (smartphone) & 0.0030 & 0.409 & 10.7 \\
-1004250 (smartphone) & 1004249 (smartphone) & 0.0010 & 0.270 & 10.2 \\
-1004750 (smartphone) & 1004836 (smartphone) & 0.0020 & 0.160 & 8.5 \\
-\hline
-\end{tabular}
-\end{table}
-
-Table 9 lists the rules with the highest lift. FP-Growth on 7,070 session baskets with two to 20 products (a minimum of ten baskets per rule) produced 42 rules with a lift above one. The strongest rules link products within the same narrow family, for example two smartphone models or two headphone models, with lifts between 8 and 34 but supports of only 0.1\% to 0.3\% of baskets. These are better described as substitutes or complementary variants than as true cross-category bundles, and the small supports call for caution. A rule from a television to a smartphone (lift 13.7, confidence 0.34) is an example of a cross-category pattern. Rules in both directions have the same lift but different confidence, so the direction with higher confidence should drive the promotion.
-
-\begin{table}[htbp]
-\centering
-\fontsize{9}{10.6}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Offline revenue captured by top-10 lists (thousands of dollars, sample scale).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.17cm}>{\centering\arraybackslash}p{1.82cm}>{\centering\arraybackslash}p{2.01cm}>{\centering\arraybackslash}p{1.53cm}>{\centering\arraybackslash}p{1.82cm}>{\centering\arraybackslash}p{2.11cm}>{\centering\arraybackslash}p{2.01cm}}
-\hline
-\rowcolor{tblhead}\textbf{Segment} & \textbf{Popularity} & \textbf{Segment popularity} & \textbf{ALS} & \textbf{Segment ALS} & \textbf{ALS vs. popularity} & \textbf{Share of ALS total} \\ \hline
-Champions & 479 & 487 & 703 & 674 & +46.7\% & 43.3\% \\
-Lapsed heavy browsers (C1) & 134 & 117 & 162 & 145 & +20.9\% & 9.9\% \\
-Lapsed light buyers (C0) & 238 & 226 & 258 & 226 & +8.7\% & 15.9\% \\
-Browsers (no purchase) & 421 & 421 & 501 & 501 & +19.0\% & 30.9\% \\
-\textbf{Total} & 1,271 & 1,252 & 1,623 & 1,546 & +27.7\% & 100\% \\
-\hline
-\end{tabular}
-\end{table}
-
-Across all evaluated users, ALS captures 27.7\% more offline revenue than popularity (Table 10). The gain is concentrated in the Champions (+46.7\%), who account for 43\% of the revenue captured by ALS although they are a small group. The Browsers contribute 31\% because of their number, with a gain of +19.0\%. For the lapsed light buyers the gain is smallest (+8.7\%), which agrees with their hit-rate result. These values are computed with average pre-split prices and are a descriptive proxy, not an estimate of incremental sales.
-
-\subsection{Scalability (BQ7)}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9}{10.6}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Stage runtime on a two-core Colab machine after one warm-up run (ALS with three iterations).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.43cm}>{\centering\arraybackslash}p{2.30cm}>{\centering\arraybackslash}p{2.01cm}>{\centering\arraybackslash}p{2.20cm}>{\centering\arraybackslash}p{1.72cm}>{\centering\arraybackslash}p{1.82cm}>{\centering\arraybackslash}p{2.98cm}}
-\hline
-\rowcolor{tblhead}\textbf{Users} & \textbf{Events} & \textbf{Features (s)} & \textbf{Clustering (s)} & \textbf{ALS (s)} & \textbf{Total (s)} & \textbf{Events per second} \\ \hline
-25\% & 2,208,907 & 25.1 & 12.9 & 118.3 & 156.3 & 14,131 \\
-50\% & 4,421,849 & 39.6 & 16.5 & 177.8 & 233.9 & 18,904 \\
-75\% & 6,678,200 & 57.5 & 17.9 & 259.9 & 335.2 & 19,924 \\
-100\% & 8,935,943 & 77.7 & 19.1 & 338.3 & 435.1 & 20,536 \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=14.5cm]{figures/scalability.png}
-\caption{Stage time and total time against the number of events, with a linear reference drawn from the 25\% point.}
-\end{figure}
-
-As Table 11 and Figure 7 show, when the data grow from 2.21 to 8.94 million events (4.0 times), the total runtime grows from 156 to 435 seconds (2.8 times), so the throughput rises from 14,131 to 20,536 events per second, i.e. scaling is better than linear because fixed start-up costs are amortized. ALS dominates, with 76\% to 78\% of the time, while clustering takes the smallest share. All results come from a single machine, so they show how the pipeline scales with data size, not with the number of workers. In the full run, the final global ALS fit with eight iterations took about 778 seconds and the segment-specific models about 436 seconds.
-
-\subsection{Comparison with related findings}
-
-A numeric comparison with published results is difficult because the studies differ in data, label horizon and protocol. We therefore compare the pattern of findings. First, the strong showing of the popularity baseline agrees with Cremonesi et al. \cite{r12}: popularity reaches a hit rate of 0.173 at K = 10, and the personalized model improves it by 31\%, which is a clear gain but not an overwhelming one. Second, our purchase prediction works at the user level with a horizon of about 18 days and a buyer rate of 4.5\%, whereas studies of online shoppers such as \cite{r5} predict purchasing intent of individual sessions from a much more balanced sample, so the two sets of scores should not be compared directly; consistent with \cite{r6}, PR-AUC and lift were more informative than accuracy for our imbalance. Third, the moderate silhouette value of the segmentation matches the experience that RFM-like variables form continuous, strongly skewed distributions with weakly separated clusters \cite{r2,r3}. Finally, the finding that implicit signals from views and carts matter \cite{r9} is confirmed by the ablation. The numbers of this study frame the comparison. On the same chronological protocol the personalized model reaches a hit rate of 0.227 against 0.173 for popularity (+31\%) when repeat products are allowed, but when already-seen products are excluded popularity wins (0.111 against 0.095). The purchase classifier reaches a PR-AUC of 0.286 against 0.045 for a random ranking. We do not copy absolute scores from the cited studies into this comparison, because they use other data, other candidate sets and other label horizons; the comparison is therefore limited to the direction and relative size of the effects.
-
-\subsection{Business recommendations and limitations}
-
-\begin{table}[htbp]
-\centering
-\fontsize{9}{10.6}\selectfont
-\setlength{\tabcolsep}{2.5pt}
-\caption{Segment playbook derived from the results.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.32cm}>{\centering\arraybackslash}p{5.43cm}>{\centering\arraybackslash}p{6.19cm}}
-\hline
-\rowcolor{tblhead}\textbf{Segment} & \textbf{Recommended strategy} & \textbf{Marketing action} \\ \hline
-\textbf{Champions} & Global ALS with repeats allowed (NDCG +73\%, revenue +47\%) & Early access, loyalty rewards, bundle suggestions from the high-lift rules \\
-\textbf{Lapsed heavy browsers (C1)} & Global ALS (hit rate +44\%, NDCG +83\%); a per-segment model does not help & Cart reminders and win-back offers on products they already viewed \\
-\textbf{Lapsed light buyers (C0)} & ALS with a popularity fallback (smallest gain: hit rate +10\%, NDCG +28\%) & Low-cost reactivation with best-sellers, no heavy discounts \\
-\textbf{Browsers} & ALS using views (hit rate +30\%) & First-purchase incentives; target the top propensity decile (lift 4.9) \\
-\hline
-\end{tabular}
-\end{table}
-
-Table 12 gives a strategy and a marketing action for each segment. The study has limits. (1) Offline revenue is a proxy, not the result of an experiment. (2) The data contain no quantities, margins or stock levels. (3) Only a 5\% sample of users and three months are used, and the test period contains the pre-Christmas surge while the model is trained on a calmer period, so absolute scores may differ in other seasons. (4) The data show a likely tracking gap in mid-November. (5) New users and new products cannot be evaluated offline (26\% of test buyers are new). (6) The event weights are assumptions, per-segment ALS models share the global hyper-parameters, and the best ALS setting lies at the border of the searched grid. (7) The classification model was trained and evaluated on a random sample of 60,428 users. (8) The segment names are heuristic descriptions of cluster profiles. (9) The catalog labels change over time (Section 3.1), so category-level results depend on the rule of keeping the first observed label.
-
-\section{CONCLUSIONS}
-
-We built a leakage-free PySpark pipeline that connects customer segmentation, purchase prediction, implicit-feedback recommendation and basket mining, and we evaluated it on three months of e-commerce logs with every result broken down by customer segment. Three findings stand out. First, a handful of customers matter disproportionately: 2.4\% of the users with history produced 62\% of the revenue before the split, yet the 87\% of users who had not bought are responsible for more than a third of what is bought afterwards. Second, personalization helps on average (NDCG@10 up 63\% over popularity, offline revenue up 28\%), but the benefit depends strongly on the segment, it is smallest for sparse histories, it reverses when the task is to discover unseen products, and training a separate model for each segment did not help. Third, purchase propensity can be ranked well enough to concentrate marketing on a small group (a lift of about five in the top decile), and the pipeline scales better than linearly on a single small machine.
-
-Future work includes a wider hyper-parameter search, hybrid recommenders that combine popularity and ALS for new users and discovery, sequence-aware models, multi-node cluster experiments, longer observation periods that include other seasons, and an online experiment to measure the real effect of the recommendations on revenue.
-
-\begin{singlespace}\small
-\begin{thebibliography}{99}
-\bibitem[1]{r1} Kechinov, M. (2020). eCommerce behavior data from multi-category store [Data set]. Kaggle. \url{https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store}
-\bibitem[2]{r2} Hughes, A. M. (1994). Strategic database marketing. Probus Publishing.
-\bibitem[3]{r3} Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, 20, 53--65.
-\bibitem[4]{r4} Steinbach, M., Karypis, G., \& Kumar, V. (2000). A comparison of document clustering techniques. KDD Workshop on Text Mining.
-\bibitem[5]{r5} Sakar, C. O., Polat, S. O., Katircioglu, M., \& Kastro, Y. (2019). Real-time prediction of online shoppers' purchasing intention using multilayer perceptron and LSTM recurrent neural networks. Neural Computing and Applications, 31(10), 6893--6908.
-\bibitem[6]{r6} Davis, J., \& Goadrich, M. (2006). The relationship between precision-recall and ROC curves. Proceedings of the 23rd International Conference on Machine Learning, 233--240.
-\bibitem[7]{r7} Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5--32.
-\bibitem[8]{r8} Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. The Annals of Statistics, 29(5), 1189--1232.
-\bibitem[9]{r9} Hu, Y., Koren, Y., \& Volinsky, C. (2008). Collaborative filtering for implicit feedback datasets. Proceedings of the IEEE International Conference on Data Mining, 263--272.
-\bibitem[10]{r10} Koren, Y., Bell, R., \& Volinsky, C. (2009). Matrix factorization techniques for recommender systems. Computer, 42(8), 30--37.
-\bibitem[11]{r11} Han, J., Pei, J., \& Yin, Y. (2000). Mining frequent patterns without candidate generation. ACM SIGMOD Record, 29(2), 1--12.
-\bibitem[12]{r12} Cremonesi, P., Koren, Y., \& Turrin, R. (2010). Performance of recommender algorithms on top-N recommendation tasks. Proceedings of the Fourth ACM Conference on Recommender Systems, 39--46.
-\bibitem[13]{r13} J\"arvelin, K., \& Kek\"al\"ainen, J. (2002). Cumulated gain-based evaluation of IR techniques. ACM Transactions on Information Systems, 20(4), 422--446.
-\bibitem[14]{r14} Meng, X., Bradley, J., Yavuz, B., Sparks, E., Venkataraman, S., Liu, D., \ldots{} Talwalkar, A. (2016). MLlib: Machine learning in Apache Spark. Journal of Machine Learning Research, 17(34), 1--7.
-\bibitem[15]{r15} Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., \ldots{} Stoica, I. (2016). Apache Spark: A unified engine for big data processing. Communications of the ACM, 59(11), 56--65.
-\end{thebibliography}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+
+\section{Proposed Approach}
+\input{sections/03_data}
+\input{sections/04_methods}
+\input{sections/05_evaluation_protocol}
+
+\section{Results}
+\input{sections/06_results}
+\input{sections/07_comparison}
+\input{sections/08_discussion}
+\input{sections/09_limitations}
+
+\input{sections/10_conclusion}
+
+\begin{singlespace}
+\small
+\bibliographystyle{apalike}
+\bibliography{refs/references}
 \end{singlespace}
+
 \end{document}

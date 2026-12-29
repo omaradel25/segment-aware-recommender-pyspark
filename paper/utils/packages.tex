@@ -1,0 +1,78 @@
+% Layout of the CMP735 paper template: A4, Times New Roman 13 pt, 1.5 line
+% spacing in the body, 1.0 in the abstract, margins 2.5 cm (left and right)
+% and 3 cm (top and bottom), numbered sections in bold capitals, references
+% as a numbered list in APA style.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=3cm,bottom=3cm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\renewcommand{\cellalign}{tc}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue!60!black
+]{hyperref}
+
+% Body text: 13 pt with 1.5 line spacing
+\AtBeginDocument{\fontsize{13}{15.5}\selectfont}
+\renewcommand{\normalsize}{\fontsize{13}{15.5}\selectfont}
+\setstretch{1.5}
+\setlength{\parindent}{0.9cm}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\urlstyle{same}
+
+% Section headings as in the template: "1. INTRODUCTION", "2.1 Subtitle"
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{12pt plus 2pt}{4pt}%
+  {\normalfont\normalsize\bfseries\MakeUppercase}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{8pt plus 2pt}{2pt}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}{4pt}{-0.5em}%
+  {\normalfont\normalsize\itshape}}
+\makeatother
+
+% Captions, tables and lists
+\captionsetup{font={small,stretch=1.0},labelfont=bf,labelsep=colon,justification=justified,singlelinecheck=true}
+\captionsetup[table]{position=top,skip=4pt}
+\captionsetup[figure]{skip=4pt}
+\setlist{nosep,leftmargin=*,itemsep=1pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\textfloatsep}{12pt plus 2pt}
+\setlength{\floatsep}{10pt plus 2pt}
+\setlength{\intextsep}{10pt plus 2pt}
+
+% Header with the title, page number in the footer (as in the template)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\footnotesize SEGMENT-AWARE RECOMMENDATION AND PURCHASE PREDICTION WITH APACHE SPARK}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{firstpage}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+
+% Numbered reference list, entries formatted in APA style (apalike)
+\renewcommand{\refname}{REFERENCES}
+\setlength{\bibsep}{3pt}

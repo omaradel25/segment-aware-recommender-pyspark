@@ -1,0 +1,42 @@
+{
+  "months": [
+    "2019-Oct",
+    "2019-Nov",
+    "2019-Dec"
+  ],
+  "user_sample_pct": 5,
+  "synthetic": false,
+  "spark": "4.2.1",
+  "master": "local[*]",
+  "cores": 2,
+  "driver_memory": "8g",
+  "shuffle_partitions": 16,
+  "python": "3.13.18",
+  "started": "2026-12-28T15:35:08",
+  "raw_rows_all_months": 177493621,
+  "sampled_rows": 8964274,
+  "clean_rows": 8935943,
+  "users": 393216,
+  "products": 171595,
+  "sessions": 1962725,
+  "first_event": "2019-10-01 00:00:04",
+  "last_event": "2019-12-31 23:59:53",
+  "val_start": "2019-11-28 21:07:08.960000",
+  "test_start": "2019-12-13 14:23:55.200000",
+  "best_classifier": "Random Forest",
+  "best_als_params": {
+    "rank": 50,
+    "reg": 0.5,
+    "alpha": 3
+  },
+  "finished": "2026-12-28T17:07:02",
+  "split_fraction": 0.8,
+  "top_k": 10,
+  "event_weights": {
+    "view": 1.0,
+    "cart": 3.0,
+    "purchase": 5.0
+  },
+  "seg_algorithm": "KMeans",
+  "seg_k": 3
+}

@@ -1,0 +1,54 @@
+\section{Introduction}
+
+An online store logs every product view, cart addition and purchase. These
+implicit signals are used to suggest products, to find the customers who are
+about to buy, and to plan promotions. The same logs also show how unequal the
+customers are: most visitors browse and leave, while a small group buys
+repeatedly and produces a large part of the revenue. A model that serves the
+loyal group well and fails for casual visitors can still reach a good average
+score. Recommender systems are, however, usually compared by a single score
+computed over all users~\cite{cremonesi2010}, and accuracy is known to differ
+between groups of users~\cite{ekstrand2018}.
+
+This paper treats the customer segment as a dimension of every analysis. We
+use three months of the public REES46 multi-category store
+logs~\cite{kechinov2020data} and build one pipeline in PySpark, the Python
+interface of Apache Spark~\cite{zaharia2016,meng2016}. It segments customers,
+predicts who will buy next, recommends products, mines product associations,
+and reports each result for each segment. The work answers seven business
+questions (BQs):
+\begin{enumerate}[label=\textbf{BQ\arabic*}]
+  \item Where does the view--cart--purchase funnel lose customers, and when
+  are purchases made?
+  \item Which customer segments exist, and which of them produce the revenue?
+  \item Who is likely to buy in the next period, and which signals predict it?
+  \item Do personalized ALS recommendations beat simple lists, and for which
+  segments?
+  \item Which products are bought together, and how much revenue would the
+  recommendations capture in each segment?
+  \item How sensitive are the results to the event weights and to whether
+  products the user already knows may be recommended?
+  \item How does the runtime grow with the amount of data?
+\end{enumerate}
+
+Offline evaluation of recommenders is easy to get wrong. Random splits let
+information from the future reach the model, and simple baselines are often
+left out~\cite{hidasi2023,dacrema2019}. We therefore fit every model on
+events before a split time and test it on the period after it, and we compare
+ALS~\cite{hu2008} with three simple lists: the most popular products, the most
+popular products in the user's segment, and the products the user interacted
+with most recently. The last list cannot suggest anything new, so we also score
+all models on products that the user had not seen before.
+
+Our contributions are (1) a PySpark pipeline that reads the monthly files one
+at a time, samples users rather than events, and runs on a free two-core cloud
+notebook; (2) a chronological design in which every model uses only past
+events and the purchase classifier is trained one time window earlier than it
+is tested; (3) a per-segment evaluation of five recommenders in a
+repeat-allowed and a discovery-only setting, with ranking metrics, coverage and
+offline revenue; and (4) a study of the event weights, the ALS settings and the
+runtime. The main finding is that ALS beats popularity by a wide margin, but a
+list of the user's most recent products beats ALS in every segment, and
+popularity beats ALS when only new products count. Section~2 reviews related work,
+Section~3 describes the data, methods and evaluation, Section~4 presents and
+discusses the results, and Section~5 concludes.

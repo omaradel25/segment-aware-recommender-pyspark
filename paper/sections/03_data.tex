@@ -1,0 +1,83 @@
+\subsection{Dataset and preprocessing}
+We use the REES46 ``eCommerce behavior data from multi-category
+store''~\cite{kechinov2020data} for October, November and December 2019. Each
+row is one event with its time, type (view, cart, remove-from-cart or
+purchase), product, category, brand, price, user and session. The three monthly
+files hold 177,493,621 events (7.6~GB compressed). The data contain no
+quantities, so each purchase event counts as one unit at the listed price. No
+remove-from-cart events occur in these months.
+
+The monthly files are too large to load together on a free notebook, so each
+month is downloaded, read once with a fixed schema, reduced to the users whose
+hashed identifier modulo 100 is below 5, written as Parquet, and deleted
+(Figure~\ref{fig:pipeline}). Sampling users instead of events keeps each
+sampled customer's history complete. The sample
+holds 8,964,274 events (524~MB of Parquet). We removed 15,676 events with a
+missing or non-positive price (0.17\%) and 12,655 exact duplicates, which left
+8,935,943 events (99.7\%) from 393,216 users, 171,595 products and 1,962,725
+sessions. The category code is missing in 23.9\% of the events and the brand in
+13.1\%. These events were kept, because the gaps belong to the catalog and not
+to the users.
+
+The catalog was relabeled during the period: about 18\% of the products carry
+more than one category code, and in December some smartphones appear under
+\texttt{construction.tools.light}. We therefore give each product the first
+category it had, taken only from events before the cutoff of the model that
+uses it. The segmentation and the recommenders do not use categories.
+
+\subsection{Chronological split}
+The events cover 1 October to 31 December 2019. The first 80\% of this span
+is the train period, and the last 20\% of the train period is a validation
+window. This gives a split time $T$ = 13 December 2019, 14:23~UTC, and a
+validation start of 28 November, 21:07~UTC (Figure~\ref{fig:pipeline}). The
+validation window (14.7 days) is used to tune ALS and to label the training
+examples of the classifier. The test period (18.4 days) provides only labels
+and ground truth; it falls in the weeks before Christmas, when demand differs
+from the train period (Section~4.1).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!65, rounded corners=2pt, fill=black!3, align=center,
+              text width=3.05cm, minimum height=1.2cm, inner sep=2pt},
+  arr/.style={-{Stealth[length=4.5pt]}, draw=black!65, line width=0.6pt}]
+  % data flow
+  \node[box] (raw) {REES46 files\\Oct--Dec 2019\\177.5M events};
+  \node[box, right=0.5cm of raw] (ing) {Ingestion per month\\5\% of users\\typed Parquet};
+  \node[box, right=0.5cm of ing] (cln) {Cleaning, checks,\\first category label\\8.94M events};
+  \node[box, right=0.5cm of cln] (spl) {Chronological split\\fit / validation / test};
+  \draw[arr] (raw) -- (ing); \draw[arr] (ing) -- (cln); \draw[arr] (cln) -- (spl);
+  % timeline, widths proportional to the number of days (58.9, 14.7, 18.4)
+  \coordinate (t0) at ($(raw.west)+(0,-1.75)$);
+  \path let \p1 = ($(spl.east)-(raw.west)$) in
+    coordinate (t1) at ($(t0)+({0.640*\x1},0)$)
+    coordinate (t2) at ($(t0)+({0.800*\x1},0)$)
+    coordinate (t3) at ($(t0)+(\x1,0)$);
+  \fill[black!8]  (t0) rectangle ($(t1)+(0,0.5)$);
+  \fill[black!20] (t1) rectangle ($(t2)+(0,0.5)$);
+  \fill[black!35] (t2) rectangle ($(t3)+(0,0.5)$);
+  \draw[black!65] (t0) rectangle ($(t3)+(0,0.5)$);
+  \node at ($(t0)!0.5!(t1)+(0,0.25)$) {fit period (58.9 days)};
+  \node at ($(t1)!0.5!(t2)+(0,0.25)$) {validation};
+  \node at ($(t2)!0.5!(t3)+(0,0.25)$) {test (18.4 days)};
+  \node[anchor=north] at (t0) {1 Oct};
+  \node[anchor=north] at (t1) {28 Nov};
+  \node[anchor=north] at (t2) {$T$ = 13 Dec};
+  \node[anchor=north] at (t3) {31 Dec};
+  \draw[arr] (spl.south) -- ($(spl.south)+(0,-0.62)$);
+  % analyses
+  \node[box, below=1.9cm of raw.south, anchor=north] (seg) {Segmentation\\two K-Means variants\\RFM comparison};
+  \node[box, right=0.5cm of seg] (clf) {Purchase prediction\\Tree, Forest, GBT\\cross-validated};
+  \node[box, right=0.5cm of clf] (rec) {Recommendation\\popularity, recent\\interactions, ALS};
+  \node[box, right=0.5cm of rec] (fpg) {Bundles\\FP-Growth on\\session baskets};
+  \node[box, below=0.45cm of $(clf.south)!0.5!(rec.south)$, text width=13.3cm, minimum height=0.75cm, fill=black!8]
+    (ev) {Evaluation on the test period: overall and per segment, repeat-allowed and discovery-only};
+  \foreach \n in {seg,clf,rec,fpg} \draw[arr] (\n.south) -- (\n.south |- ev.north);
+\end{tikzpicture}
+\caption{Pipeline and time split. The models in the third row are fitted on
+events before their cutoff: the classifier is trained with labels from the
+validation window and tested on the period after $T$. The period after $T$
+supplies only labels and ground truth.}
+\label{fig:pipeline}
+\end{figure}

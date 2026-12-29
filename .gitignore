@@ -1,4 +1,4 @@
-# data and Spark artefacts (never commit raw data)
+# Data and Spark files
 *.csv.gz
 2019-*.csv
 2020-*.csv
@@ -6,12 +6,12 @@ ecom_project/
 spark-warehouse/
 metastore_db/
 derby.log
-# notebook / python noise
+# Python
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
 .venv/
 venv/
-# OS / editor
+# System
 .DS_Store
 Thumbs.db

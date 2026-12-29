@@ -1,5 +1,0 @@
-users_pct,events,features_sec,clustering_sec,als_sec,total_sec,throughput_events_per_sec,cores,cluster
-25,2208907,25.09,12.88,118.35,156.32,14131,2,Colab local[*]
-50,4421849,39.64,16.48,177.78,233.9,18904,2,Colab local[*]
-75,6678200,57.46,17.87,259.85,335.18,19924,2,Colab local[*]
-100,8935943,77.74,19.07,338.33,435.14,20536,2,Colab local[*]

@@ -1,0 +1,63 @@
+\subsection{Discussion}
+
+\subsubsection{Why do recent interactions beat ALS?}
+With repeats allowed, a large part of what users buy is what they have just
+looked at: 24.2\% of the purchased user--product pairs in the test period
+involved a product the user had viewed, carted or bought before. A list of
+the user's latest products captures such purchases directly.
+ALS learns which products tend to occur together across users, and its scores
+do not favor the user's most recent interactions. This agrees with studies of
+repeat consumption, in which recency predicts what is consumed
+again~\cite{anderson2014} and repeat items are much easier to recommend than
+new ones~\cite{li2023repetition}. The test period may add to the effect,
+if users return before Christmas to buy products they had chosen earlier; we
+did not test this. Judged only against popularity, ALS would look like a clear success.
+
+\subsubsection{Why does popularity win in the discovery setting?}
+When the user's known products are removed, ALS falls behind popularity by
+12\% to 20\%. ALS is trained mostly on views (Table~\ref{tab:validation}
+shows that purchases alone carry little signal), and views point to what users
+look at, not to the new products they will buy. The test period also differs
+from the train period. If demand before Christmas concentrates on a few
+products, a popularity list fitted shortly before benefits, although we did
+not measure this concentration. The ALS settings were
+tuned on the repeat-allowed setting; the best discovery score on validation
+(regularization 0.5) suggests that stronger regularization helps discovery,
+but the grid was too small to show how far.
+
+\subsubsection{Does segmentation help the recommender?}
+Segmentation helps to \emph{evaluate} the recommenders more than to
+\emph{build} them. Segment popularity improved slightly on global popularity,
+and per-segment ALS models did not improve on one global model. Splitting the
+data leaves each model with fewer interactions, and the per-segment models used
+the global settings. The per-segment evaluation, however, changes the business
+picture: ALS gains most over popularity for the Champions and the heavy
+browsers, captures the most revenue for the Champions, and gains least for the
+light browsers, for whom simple lists are almost as good.
+
+\subsubsection{Business implications.}
+Table~\ref{tab:playbook} turns the results into suggested actions for each
+segment. They follow from an offline evaluation and would need an online test
+before use.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Suggested actions per segment, derived from the offline results.}
+\label{tab:playbook}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}LL}
+\toprule
+Segment & Evidence & Suggested action \\
+\midrule
+Champions & 2.4\% of users, 61.8\% of revenue before $T$; recent interactions best on NDCG, ALS best on captured revenue & Reminder lists of recently viewed products, completed with ALS suggestions; early access and loyalty offers \\
+Lapsed (heavy browsing) & Many views, 17.1\% bought after $T$; recent interactions beat ALS by 43\% in NDCG & Reminders and win-back offers on products they already viewed \\
+Lapsed (light browsing) & Short histories; all lists are close (NDCG 0.118 to 0.164) & Low-cost reactivation with best-sellers and segment best-sellers \\
+Browsers & 86.9\% of users, 34.8\% of revenue after $T$; views alone support useful lists & Reminders of viewed products; first-purchase offers for the top decile of purchase scores (51\% of buyers) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For all segments, the purchase classifier can concentrate a campaign on a
+small group: contacting the top 10\% of users by score reaches about half of
+the next-period buyers. The association rules mostly pair variants of the same
+product and are better used to suggest alternatives than bundles.

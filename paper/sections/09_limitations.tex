@@ -1,0 +1,27 @@
+\subsection{Limitations}
+Our findings have the following limitations.
+\begin{itemize}
+  \item \textbf{One run and no significance tests.} All results come from one
+  5\% user sample, one split and one random seed, and we report no confidence
+  intervals. Small differences, such as those between the three event
+  weightings or between global and per-segment ALS, may not be meaningful.
+  \item \textbf{Season and data quality.} The test period falls in the weeks
+  before Christmas, while the models were fitted on a calmer period; the buyer
+  rate rose from 2.87\% in the training labels to 3.74\% in the test labels.
+  The train period also contains the likely logging gap of 15 to 17 November,
+  which we did not remove.
+  \item \textbf{Offline evaluation.} Captured revenue is a descriptive measure.
+  It does not show that a recommendation would have caused a purchase, and the
+  data contain no quantities, margins or stock levels.
+  \item \textbf{Cold start.} New users (26.4\% of the test buyers) and new
+  products cannot be scored by any model trained on the past.
+  \item \textbf{Model choices.} The event weights are assumptions, the ALS grid
+  was small and its best setting lies at the edge of it, and the per-segment
+  models share the global settings. The classifier was trained and tested on
+  about 60,000 users each and on one pair of time windows.
+  \item \textbf{Labels and segments.} Segment names describe cluster profiles
+  and are heuristic, and category-level results depend on keeping the first
+  category of each product.
+  \item \textbf{Scale.} All timings come from one two-core machine, with one
+  measurement per data size; we did not run the pipeline on a cluster.
+\end{itemize}

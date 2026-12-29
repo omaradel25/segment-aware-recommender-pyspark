@@ -1,0 +1,29 @@
+\section{Conclusions}
+We built a PySpark pipeline that segments the customers of an online store,
+predicts who will buy next, recommends products and mines product
+associations, and we evaluated it chronologically and per customer segment on
+three months of REES46 logs.
+
+The answers to the business questions are as follows. Most sessions end
+before the cart, and purchases peak in the morning (UTC) (BQ1). A small group of
+Champions, 2.4\% of the users, produced 61.8\% of the revenue before the split,
+while users who had never bought produced 34.8\% of the revenue after it (BQ2).
+A Random Forest ranked next-period buyers well enough that its top 10\% of
+scores held half of the buyers, and past purchase behavior was the strongest
+signal (BQ3). ALS beat popularity lists by 63\% in NDCG@10, with gains of 28\%
+to 83\% across segments, but a list of each user's recent products beat ALS in
+every segment, and popularity beat ALS for products new to the user; per-segment
+ALS models did not help (BQ4). The strongest association rules paired variants
+of the same product, and ALS captured 28\% more offline revenue than
+popularity, with the largest gain for the Champions (BQ5). The exact event weights hardly
+mattered, but dropping views and carts halved the quality (BQ6). The runtime
+grew about linearly with the data, and ALS took most of it (BQ7).
+
+The broader lesson is that a personalized model should be judged against
+simple, history-based baselines, in a setting that separates repeat purchases
+from new ones, and for each customer segment. An average gain over popularity
+alone would have led to the wrong choice. Future work includes combining
+recent items, ALS and popularity in one learned ranker, a wider ALS search
+aimed at discovery, repeated runs with confidence intervals, data from other
+seasons, and an online experiment to measure the real effect of the
+recommendations.

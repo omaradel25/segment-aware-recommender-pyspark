@@ -1,0 +1,47 @@
+\subsection{Comparison with similar solutions}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Results reported on the same REES46 data. Tasks, periods and list
+lengths differ, so the table shows the level and order of methods and is not a
+ranking of the studies.}
+\label{tab:literature}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm}L>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+Study & Task & Models & Reported result \\
+\midrule
+Hidasi and Czapp~\cite{hidasi2023} & Next item in a session; 60 days for training, 1 day for testing & GRU4Rec & Recall@20 0.529, MRR@20 0.201 \\
+Shen~\cite{shen2026} & Whether a session ends in a purchase, from its first three events & NARM; logistic regression & ROC-AUC 0.867; 0.857 \\
+Rxyxs~\cite{rxyxs2026} & Products bought in one test week (24--30 Nov) by users with history & Recently viewed; ALS; popularity & NDCG@20 0.174; 0.128; 0.104 \\
+This work & Products bought in the 18.4 days after $T$ by users with history & Recent interactions; ALS; popularity & NDCG@10 0.143; 0.116; 0.071 \\
+This work & Any purchase in the 14.7 days after $T$, per user & Random Forest & ROC-AUC 0.831, PR-AUC 0.270 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:literature} lists results that other authors report on the same
+data. The closest task is that of the open-source project
+Rxyxs~\cite{rxyxs2026}, which is not peer reviewed. It also recommends products
+to users with history and scores them on their later purchases, using October
+and November 2019 and excluding 14 to 17 November. The order of the three
+simple methods is the same as ours: a list of recently viewed products scores
+highest, ALS second and popularity last. Recently viewed products beat ALS by
+36\% there and recent interactions beat it by 24\% here, while ALS beats
+popularity by 23\% there and by 63\% here. The project also reports that 27.0\%
+of its test buyers had no earlier event, close to our 26.4\%. Its learned
+LightGBM ranker, which combines several candidate lists, reached an NDCG@20 of
+0.255, which suggests that combining recent items with ALS and popularity is
+more promising than any single list.
+
+The sequence model of Hidasi and Czapp~\cite{hidasi2023} reaches a high recall,
+but it predicts the next item within a running session, which is a much
+shorter horizon than ours. For purchase prediction, Shen~\cite{shen2026}
+reports a ROC-AUC of 0.867 for a neural sequence model and 0.857 for logistic
+regression, against 0.831 for our Random Forest. That study predicts from the
+first events of a session whether the same session ends in a purchase, while
+we predict at user level over the next 14.7 days with a buyer rate of 3.7\%;
+the scores are therefore not directly comparable. Our results also agree with two general findings: popularity is a
+strong baseline~\cite{cremonesi2010}, and a simple history-based list can beat
+a learned model~\cite{dacrema2019}.

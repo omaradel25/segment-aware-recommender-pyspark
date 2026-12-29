@@ -1,0 +1,5 @@
+segment,users,avg_recency_days,avg_frequency,avg_monetary,avg_views,pre_revenue_share_pct,post_revenue,post_buyers,user_share_pct,post_revenue_share_pct,test_conversion_pct
+Champions,7329,17.4716,5.7444,2593.2637,114.4069,61.79,3862711.55,2665,2.387,40.7025,36.3624
+Lapsed (light browsing),18166,34.9451,1.2434,420.9024,11.7477,24.8581,1184610.47,1775,5.9166,12.4826,9.771
+Lapsed (heavy browsing),14680,33.6456,1.386,279.7623,96.219,13.3519,1141207.27,2515,4.7813,12.0252,17.1322
+Browsers (no purchase),266857,,,,,0.0,3301588.95,7129,86.915,34.7898,2.6715

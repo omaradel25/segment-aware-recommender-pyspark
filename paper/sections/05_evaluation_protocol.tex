@@ -1,0 +1,76 @@
+\subsection{Evaluation protocol}
+\label{sec:protocol}
+
+\subsubsection{Who and what is scored.}
+A recommender can only be scored for users who were seen before the cutoff and
+bought something after it. For each such user, the list $R$ is compared with
+the set $G$ of distinct products the user bought in the window. We use two
+settings:
+\begin{itemize}
+  \item \textbf{Repeat allowed}: every purchase counts, and products the user
+  already knows may be recommended. This resembles a reminder list.
+  \item \textbf{Discovery only}: products that the user viewed, carted or
+  bought before the cutoff are removed from the lists and from $G$, and so are
+  products without any event before the cutoff. Only users with at least one
+  remaining purchase are scored.
+\end{itemize}
+The two settings score different users against different purchases, so models
+are compared within a setting, not across settings. Recent interactions have
+no discovery score, because all their products are already known to the user.
+Table~\ref{tab:populations} gives the size of each evaluation. In the test
+period, 5,875 of the 24,320 purchased user--product pairs (24.2\%) involved a
+product the user had seen before, and 483 a product with no earlier event.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Users and purchased user--product pairs in each evaluation.
+Excluded users have no eligible purchase in the discovery setting.}
+\label{tab:populations}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Window & Setting & Users & \makecell{Excluded\\users} & Pairs & \makecell{Excluded pairs\\(seen / unknown)} \\
+\midrule
+Validation & Repeat allowed & 7,513 & -- & 11,641 & -- \\
+Validation & Discovery only & 5,590 & 1,923 & 8,079 & 3,358 / 204 \\
+Test & Repeat allowed & 14,084 & -- & 24,320 & -- \\
+Test & Discovery only & 11,201 & 2,883 & 17,962 & 5,875 / 483 \\
+Test & Revenue captured & 13,932 & 152 & 23,837 & 0 / 483 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsubsection{Metrics.}
+We report hit rate (the share of users with $|R \cap G| > 0$), precision
+$|R \cap G|/K$, recall $|R \cap G|/|G|$, and NDCG@$K$~\cite{jarvelin2002}:
+\begin{equation}
+\mathrm{NDCG@}K = \frac{1}{\mathrm{IDCG}}\sum_{i=1}^{K}
+\frac{\mathit{rel}_i}{\log_2(i+1)},
+\end{equation}
+where $\mathit{rel}_i$ is 1 if the product at rank $i$ is in $G$ and 0
+otherwise, and IDCG is the value of a perfect list with $\min(|G|, K)$ hits. All metrics are averaged over users. Catalog coverage
+is the share of the products with events before the cutoff that appear in at
+least one list~\cite{ge2010}. All models rank the full catalog.
+
+The \emph{offline revenue} of a model is the sum of the mean pre-split price of
+the products that it recommended and the user then bought. Each user--product
+pair counts once, so the total differs from the real revenue of the period. It
+is a descriptive measure and not an estimate of the sales that a
+recommendation would cause.
+
+For the classifier we report PR-AUC, ROC-AUC, the precision, recall and F1 of
+the buyer class at a threshold of 0.5, accuracy, and the top-decile lift: the
+buyer rate among the 10\% of users with the highest scores divided by the
+overall buyer rate. A baseline that predicts ``no purchase'' for everyone has
+a PR-AUC equal to the buyer rate and a ROC-AUC of 0.5.
+
+\subsubsection{Implementation.}
+The pipeline is one PySpark notebook (Spark 4.2.1, Python 3.13) run in local
+mode on the free tier of Google Colab with two cores, an 8~GB driver and 16
+shuffle partitions. The sampled months and every result table are copied to
+Google Drive, so a lost session does not lose finished work. All results in
+this paper come from one run with one sample, one split and a fixed random
+seed (42); the run took about 92 minutes with the sampled months already
+stored. Runtime is measured on 25\%, 50\%, 75\% and 100\% of the sampled users,
+after one unrecorded warm-up run, for feature building, K-Means and an ALS fit
+with three iterations.

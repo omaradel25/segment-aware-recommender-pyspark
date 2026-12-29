@@ -1,0 +1,6 @@
+window,evaluation,users,excluded_users,purchases,excluded_unknown_product,excluded_already_seen
+validation,repeat allowed,7513,0,11641,0,0
+validation,discovery only,5590,1923,8079,204,3358
+test,repeat allowed,14084,0,24320,0,0
+test,discovery only,11201,2883,17962,483,5875
+test,revenue captured,13932,152,23837,483,0

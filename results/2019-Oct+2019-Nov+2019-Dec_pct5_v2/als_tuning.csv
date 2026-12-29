@@ -1,0 +1,7 @@
+model,params,ndcg,hit_rate,ndcg_discovery,hit_rate_discovery,fit_sec
+Popularity (reference),-,0.0898,0.1962,0.0752,0.1587,0.0
+Recent interactions (reference),-,0.1807,0.3298,,,0.0
+ALS,"{'rank': 30, 'reg': 0.2, 'alpha': 3}",0.1216,0.2312,0.0494,0.1125,95.3
+ALS,"{'rank': 50, 'reg': 0.2, 'alpha': 3}",0.1316,0.2436,0.0486,0.1138,163.7
+ALS,"{'rank': 50, 'reg': 0.5, 'alpha': 3}",0.1358,0.2496,0.0593,0.1324,184.8
+ALS,"{'rank': 50, 'reg': 0.2, 'alpha': 1}",0.132,0.2397,0.0542,0.1225,179.2
