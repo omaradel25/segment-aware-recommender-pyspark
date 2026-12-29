@@ -1,6 +1,6 @@
 # Results
 
-`2019-Oct+2019-Nov+2019-Dec_pct5_v2/` contains the output of the final run, which the paper reports: October to December 2019, 5% of users, Google Colab with two cores, Spark 4.2.1. With the sampled months restored from Google Drive, the run took about 92 minutes; downloading and sampling the months the first time takes about 19 minutes more. `run_info.json` records the configuration and software versions. The executed notebook is `notebooks/segment_aware_recommender_pyspark_submission.ipynb`; in this copy, only the cells from the ALS tuning onward kept their outputs.
+`2019-Oct+2019-Nov+2019-Dec_pct5_v2/` contains the output of the final run, which the paper reports: October to December 2019, 5% of users, Google Colab with two cores, Spark 4.2.1. With the sampled months restored from Google Drive, the run took about three hours; downloading and sampling the months the first time takes about 19 minutes more. `run_info.json` records the configuration and software versions. The executed notebook is `notebooks/segment_aware_recommender_pyspark_submission.ipynb`; in this copy, only the cells from the ALS tuning onward kept their outputs.
 
 The figures in `paper/figures/` are drawn from this run with `python3 figures/make_figures.py ../results/2019-Oct+2019-Nov+2019-Dec_pct5_v2 figures`, run in `paper/`. The PNG files in the run folder are the notebook's own plots.
 

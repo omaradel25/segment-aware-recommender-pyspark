@@ -15,3 +15,7 @@ venv/
 # System
 .DS_Store
 Thumbs.db
+# Bonus cluster run (created while running)
+bonus_submission/code/logs/
+bonus_submission/code/work/
+bonus_submission/code/*.parquet

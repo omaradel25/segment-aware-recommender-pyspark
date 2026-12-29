@@ -12,6 +12,7 @@ The project segments the customers of an online store, predicts who will buy nex
 | `notebooks/segment_aware_recommender_pyspark_submission.ipynb` | Final run with its outputs |
 | `results/` | Tables and figures of the final run |
 | `paper/` | Paper: LaTeX sources (`main.tex`, `sections/`, `refs/`, `figures/`) and PDF |
+| `bonus_submission/` | Bonus: the PySpark code on a two-laptop Spark cluster (code, evidence and `START-HERE.txt`) |
 | `docs/` | Course requirements and paper template |
 
 ## Dataset
@@ -30,7 +31,7 @@ The project segments the customers of an online store, predicts who will buy nex
 ## Running the notebook
 
 1. Open `notebooks/segment_aware_recommender_pyspark.ipynb` in Google Colab, preferably with a High-RAM runtime.
-2. Run all cells and allow access to Google Drive. The data are downloaded automatically. On two cores, the final run took about 92 minutes, plus about 19 minutes to download and sample the months the first time.
+2. Run all cells and allow access to Google Drive. The data are downloaded automatically. On two cores, the final run took about three hours, plus about 19 minutes to download and sample the months the first time.
 3. Results are saved to `MyDrive/ecom/results/`.
 
 For a quick test on artificial data, set `USE_SYNTHETIC = True` in the configuration cell. A local run needs Java 17 and the packages in `requirements.txt`. The random seed is fixed, and the classifier samples users and assigns cross-validation folds by a hash of the user id. ALS scores, cluster sizes and timings can still vary slightly between runs, because Spark does not guarantee the order of rows. `run_info.json` records the configuration and software versions of each run.
@@ -44,7 +45,7 @@ To build the paper, run `latexmk -pdf main.tex` in `paper/` (or `pdflatex`, `bib
 - With repeats allowed, ALS reached an NDCG@10 of 0.116 against 0.071 for popularity, a gain of 28% to 83% across segments. A list of each user's most recent products was better still (0.143) and beat ALS in every segment.
 - For products new to the user, popularity (NDCG@10 0.059) beat ALS (0.052). Separate ALS models per segment did not improve on one global model.
 - ALS recommendations captured 27.7% more offline revenue than popularity, and recent interactions 32.5% more.
-- The runtime grew 3.5 times for 4.0 times more data on two cores.
+- The runtime grew 3.2 times for 4.0 times more data on two cores.
 
 ## Limitations
 

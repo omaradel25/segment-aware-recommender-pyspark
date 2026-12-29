@@ -1,0 +1,97 @@
+{
+  "application": "app-20261229014625-0000",
+  "master": "spark://192.168.0.180:7077",
+  "spark": "4.2.1",
+  "driver": "DINABH83YJ4",
+  "input": "part-00000-c3cde28d-fef8-4b08-9d6c-b17d790e6685-c000.snappy.parquet",
+  "source_commit": "5bf5ec3",
+  "scope": "One staged shard. Feature engineering, K-Means and implicit ALS.",
+  "start_utc": "2026-12-28T23:46:28.988728+00:00",
+  "workers": [
+    {
+      "id": "worker-20261229014608-192.168.0.135-7079",
+      "host": "192.168.0.135",
+      "port": 7079,
+      "cores": 1,
+      "memory": 1024,
+      "state": "ALIVE"
+    },
+    {
+      "id": "worker-20261229013956-192.168.0.180-7078",
+      "host": "192.168.0.180",
+      "port": 7078,
+      "cores": 1,
+      "memory": 1024,
+      "state": "ALIVE"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "Preparation",
+      "elapsed_s": 19.09,
+      "completed_tasks": {
+        "192.168.0.180:7102": 80,
+        "192.168.0.135:7102": 76
+      },
+      "input_rows": 266884,
+      "clean_events": 266496,
+      "cutoff": "2019-10-25 21:24:08"
+    },
+    {
+      "stage": "User features",
+      "elapsed_s": 7.75,
+      "completed_tasks": {
+        "192.168.0.180:7102": 49,
+        "192.168.0.135:7102": 38
+      },
+      "users": 66373
+    },
+    {
+      "stage": "K-Means",
+      "elapsed_s": 13.55,
+      "completed_tasks": {
+        "192.168.0.180:7102": 573,
+        "192.168.0.135:7102": 262
+      },
+      "k": 3,
+      "cluster_sizes": [
+        1109,
+        1711,
+        320
+      ]
+    },
+    {
+      "stage": "Implicit ALS",
+      "elapsed_s": 9.36,
+      "completed_tasks": {
+        "192.168.0.180:7102": 186,
+        "192.168.0.135:7102": 94
+      },
+      "pairs": 187322,
+      "user_factors": 66373,
+      "item_factors": 39822,
+      "rank": 30,
+      "reg": 0.2,
+      "alpha": 3,
+      "iterations": 3
+    }
+  ],
+  "end_utc": "2026-12-28T23:47:18.832829+00:00",
+  "executors": [
+    {
+      "id": "1",
+      "hostPort": "192.168.0.180:7102",
+      "totalCores": 1,
+      "completedTasks": 888,
+      "failedTasks": 0
+    },
+    {
+      "id": "0",
+      "hostPort": "192.168.0.135:7102",
+      "totalCores": 1,
+      "completedTasks": 470,
+      "failedTasks": 0
+    }
+  ],
+  "two_hosts_completed_tasks": true
+}

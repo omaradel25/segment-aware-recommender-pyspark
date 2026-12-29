@@ -12,7 +12,7 @@
   "driver_memory": "8g",
   "shuffle_partitions": 16,
   "python": "3.13.18",
-  "started": "2026-12-28T15:35:08",
+  "started": "2026-12-29T09:13:01",
   "raw_rows_all_months": 177493621,
   "sampled_rows": 8964274,
   "clean_rows": 8935943,
@@ -29,7 +29,7 @@
     "reg": 0.5,
     "alpha": 3
   },
-  "finished": "2026-12-28T17:07:02",
+  "finished": "2026-12-29T12:21:26",
   "split_fraction": 0.8,
   "top_k": 10,
   "event_weights": {

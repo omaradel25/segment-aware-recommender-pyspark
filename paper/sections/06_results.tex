@@ -1,6 +1,6 @@
 \subsection{Funnel and purchase timing (BQ1)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \caption{Sampled events per month (revenue at sample scale).}
@@ -28,7 +28,7 @@ purchase, and 19.8\% of the purchasing sessions have no cart event before the
 purchase, a direct ``buy now'' path. The largest loss is therefore before the
 cart: nine in ten viewing sessions never add a product.
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=14.5cm]{figures/daily_activity.pdf}
 \caption{Events and revenue per day, with the fit, validation and test
@@ -56,7 +56,7 @@ departments, appliances 7.6\% and computers 6.4\%.
 
 \subsection{Customer segments (BQ2)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \caption{Choice of the clustering algorithm and $k$ on the 40,175 buyers
@@ -81,7 +81,7 @@ K-Means reached a higher silhouette than Bisecting K-Means for every $k$
 falls as $k$ grows, while the cost declines without a clear elbow. The cluster
 structure is therefore moderate, and we chose K-Means with $k = 3$.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
@@ -127,23 +127,23 @@ two groups that RFM scores mix.
 
 \subsection{Purchase prediction (BQ3)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
 \caption{Next-period purchase prediction on 59,722 test users (buyer rate
 3.74\%). CV: cross-validated PR-AUC on the training users, used for model
 selection. Precision, recall and F1 refer to the buyer class at a threshold
-of 0.5.}
+of 0.5. Fit: cross-validation time.}
 \label{tab:clf}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
 \toprule
 Model & \makecell{CV\\PR-AUC} & PR-AUC & ROC-AUC & \makecell{Preci-\\sion} & Recall & F1 & \makecell{Top-\\decile lift} & \makecell{Accu-\\racy} & \makecell{Fit\\(s)} \\
 \midrule
 No-purchase baseline & -- & 0.037 & 0.500 & 0.000 & 0.000 & 0.000 & 1.00 & 0.963 & -- \\
-Decision Tree & 0.191 & 0.231 & 0.690 & 0.394 & 0.224 & 0.286 & 4.48 & 0.958 & 62 \\
-Random Forest & \textbf{0.225} & \textbf{0.270} & 0.831 & 0.412 & 0.219 & 0.286 & 5.09 & 0.959 & 80 \\
-GBT & 0.220 & 0.262 & \textbf{0.834} & 0.343 & 0.260 & 0.296 & \textbf{5.20} & 0.954 & 176 \\
+Decision Tree & 0.191 & 0.231 & 0.690 & 0.394 & 0.224 & 0.286 & 4.48 & 0.958 & 124 \\
+Random Forest & \textbf{0.225} & \textbf{0.270} & 0.831 & 0.412 & 0.219 & 0.286 & 5.09 & 0.959 & 164 \\
+GBT & 0.220 & 0.262 & \textbf{0.834} & 0.343 & 0.260 & 0.296 & \textbf{5.20} & 0.954 & 395 \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -163,7 +163,7 @@ cross-validated one partly because the test buyer rate is higher (3.74\%
 against 2.87\%); relative to its buyer rate, the cross-validated value
 (7.8 times) is similar.
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=12.5cm]{figures/feature_importance.pdf}
 \caption{The twelve most important features of the Random Forest.}
@@ -182,7 +182,7 @@ weight.
 
 \subsection{Recommendation quality (BQ4)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \caption{Ranking quality at $K = 10$ on the test period. Repeat allowed:
@@ -215,14 +215,14 @@ against 0.0711), 30.9\% in hit rate and 39.6\% in recall (Table~\ref{tab:ranking
 Segment popularity is only slightly better than global popularity. The list of
 recent interactions, however, is the best model on every metric: its NDCG@10 of
 0.1434 is 24\% higher than that of ALS, and its hit rate of 0.2745 is 21\%
-higher. Its coverage is high because each user receives his or her own
+higher. Its coverage is high because each user receives their own
 products. When only products new to the user count, the order changes again:
 popularity (NDCG 0.0587) and segment popularity (0.0602) beat ALS (0.0524), by
 12\% to 20\% depending on the metric and the list. A separate ALS model per segment
 was slightly worse than the global model in both settings, although it covered
 more of the catalog.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
@@ -242,7 +242,7 @@ Browsers & 7,129 & 0.133 / 0.057 & 0.133 / 0.057 & \textbf{0.220 / 0.120} & 0.17
 \end{tabular*}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=14.5cm]{figures/ranking_by_segment.pdf}
 \caption{Hit rate and NDCG at $K = 10$ per segment for popularity, ALS and
@@ -260,7 +260,7 @@ them. The Browsers gain 30\% in hit rate from ALS although they have never
 bought, so views alone carry useful signal. Recent interactions beat ALS in
 every segment, by 9\% in NDCG for the light browsers and by 33\% (hit rate)
 to 43\% (NDCG) for the heavy browsers. The per-segment ALS models did not
-beat the global model in any segment, except for a difference of 0.002 in the
+beat the global model in any segment, except for a gain of 0.002 in the
 hit rate of the heavy browsers; for the light browsers they were clearly worse
 (0.259 against 0.286), probably because each model has fewer data to learn from.
 
@@ -272,7 +272,7 @@ product.
 
 \subsection{Tuning and sensitivity (BQ6)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
@@ -289,10 +289,10 @@ Model or setting & NDCG & Hit rate & NDCG & Hit rate & Fit (s) \\
 \midrule
 Popularity & 0.0898 & 0.1962 & \textbf{0.0752} & \textbf{0.1587} & -- \\
 Recent interactions & \textbf{0.1807} & \textbf{0.3298} & -- & -- & -- \\
-ALS, rank 30, reg.\ 0.2, $\alpha$ 3 & 0.1216 & 0.2312 & 0.0494 & 0.1125 & 95 \\
-ALS, rank 50, reg.\ 0.2, $\alpha$ 3 & 0.1316 & 0.2436 & 0.0486 & 0.1138 & 164 \\
-ALS, rank 50, reg.\ 0.5, $\alpha$ 3 & 0.1358 & 0.2496 & 0.0593 & 0.1324 & 185 \\
-ALS, rank 50, reg.\ 0.2, $\alpha$ 1 & 0.1320 & 0.2397 & 0.0542 & 0.1225 & 179 \\
+ALS, rank 30, reg.\ 0.2, $\alpha$ 3 & 0.1216 & 0.2312 & 0.0494 & 0.1125 & 230 \\
+ALS, rank 50, reg.\ 0.2, $\alpha$ 3 & 0.1316 & 0.2436 & 0.0486 & 0.1138 & 378 \\
+ALS, rank 50, reg.\ 0.5, $\alpha$ 3 & 0.1358 & 0.2496 & 0.0593 & 0.1324 & 402 \\
+ALS, rank 50, reg.\ 0.2, $\alpha$ 1 & 0.1320 & 0.2397 & 0.0542 & 0.1225 & 382 \\
 \midrule
 Weights view 1, cart 3, purchase 5 & 0.1358 & 0.2496 & 0.0593 & 0.1324 & -- \\
 Weights view 1, cart 2, purchase 3 & 0.1354 & 0.2490 & 0.0603 & 0.1335 & -- \\
@@ -335,7 +335,7 @@ and one global against several per-segment ALS models.
 
 \subsection{Bundles and offline revenue (BQ5)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \caption{Association rules with the highest lift, from 7,070 session baskets
@@ -368,7 +368,7 @@ lift but different confidence, so the direction with the higher confidence is
 the better trigger. With so few baskets, these rules are leads to check rather
 than findings.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
@@ -402,7 +402,7 @@ value.
 
 \subsection{Scalability (BQ7)}
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \caption{Runtime per stage on two cores after a warm-up run (ALS with three
@@ -412,20 +412,25 @@ iterations).}
 \toprule
 Users & Events & \makecell{Features\\(s)} & \makecell{Clustering\\(s)} & \makecell{ALS\\(s)} & \makecell{Total\\(s)} & \makecell{Events per\\second} \\
 \midrule
-25\% & 2,208,907 & 12.50 & 8.85 & 49.32 & 70.67 & 31,257 \\
-50\% & 4,421,849 & 23.24 & 7.14 & 83.51 & 113.90 & 38,823 \\
-75\% & 6,678,200 & 40.91 & 10.39 & 127.59 & 178.89 & 37,331 \\
-100\% & 8,935,943 & 56.27 & 11.50 & 178.95 & 246.71 & 36,220 \\
+25\% & 2,208,907 & 22.56 & 16.93 & 100.51 & 140.00 & 15,778 \\
+50\% & 4,421,849 & 42.80 & 19.44 & 189.57 & 251.81 & 17,560 \\
+75\% & 6,678,200 & 63.78 & 19.22 & 261.19 & 344.20 & 19,402 \\
+100\% & 8,935,943 & 93.22 & 22.83 & 324.96 & 441.01 & 20,262 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
 When the data grow 4.0 times, from 2.2 to 8.9 million events, the runtime grows
-3.5 times, from 71 to 247 seconds (Table~\ref{tab:scal}). Throughput rises from 31,257 to 38,823 events per
-second between the two smallest sizes, as fixed costs are spread over more
-data, and then stays between 36,000 and 39,000. Beyond 50\% of the users the
-growth is therefore about linear. ALS takes 70\% to 73\% of the time at every
-size, feature building most of the rest, and clustering of the buyers only
-seconds. In the full run, the final global ALS model with eight iterations took
-424 seconds to fit, and the per-segment models 170 seconds to fit and score.
-All timings come from one machine and one run per size.
+3.2 times, from 140 to 441 seconds (Table~\ref{tab:scal}). Throughput rises with
+every step, from 15,778 to 20,262 events per second, as fixed costs are spread
+over more data, so the runtime grows more slowly than the data. ALS takes 72\%
+to 76\% of the time at every size, feature building most of the rest, and
+clustering the buyers takes only seconds. In the full run, the final global ALS
+model with eight iterations took 796 seconds to fit, and the per-segment models
+366 seconds to fit and score.
+The scaling runs use one two-core machine and one run per size. Separately,
+we ran feature building, K-Means and ALS on a two-laptop Spark standalone
+cluster (one core and 1~GB per worker) with one shard of the October data, about
+266,000 events. Both laptops completed tasks (888 and 470) without failures,
+so the code runs distributed. This run differs in data size and hardware from
+the runs above, so we report no speed-up from it.

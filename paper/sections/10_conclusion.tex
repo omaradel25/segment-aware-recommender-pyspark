@@ -1,8 +1,7 @@
 \section{Conclusions}
-We built a PySpark pipeline that segments the customers of an online store,
-predicts who will buy next, recommends products and mines product
-associations, and we evaluated it chronologically and per customer segment on
-three months of REES46 logs.
+We built a PySpark pipeline that segments customers, predicts who will buy
+next, recommends products and mines product associations, and evaluated it
+chronologically and per segment on three months of REES46 logs.
 
 The answers to the business questions are as follows. Most sessions end
 before the cart, and purchases peak in the morning (UTC) (BQ1). A small group of
@@ -17,13 +16,11 @@ ALS models did not help (BQ4). The strongest association rules paired variants
 of the same product, and ALS captured 28\% more offline revenue than
 popularity, with the largest gain for the Champions (BQ5). The exact event weights hardly
 mattered, but dropping views and carts halved the quality (BQ6). The runtime
-grew about linearly with the data, and ALS took most of it (BQ7).
+grew more slowly than the data (3.2 times for 4.0 times more), and ALS took most of it (BQ7).
 
 The broader lesson is that a personalized model should be judged against
 simple, history-based baselines, in a setting that separates repeat purchases
-from new ones, and for each customer segment. An average gain over popularity
-alone would have led to the wrong choice. Future work includes combining
+from new ones, and for each customer segment. Future work includes combining
 recent items, ALS and popularity in one learned ranker, a wider ALS search
 aimed at discovery, repeated runs with confidence intervals, data from other
-seasons, and an online experiment to measure the real effect of the
-recommendations.
+seasons, and an online experiment.

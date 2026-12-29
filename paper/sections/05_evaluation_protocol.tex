@@ -21,7 +21,7 @@ Table~\ref{tab:populations} gives the size of each evaluation. In the test
 period, 5,875 of the 24,320 purchased user--product pairs (24.2\%) involved a
 product the user had seen before, and 483 a product with no earlier event.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \small
 \caption{Users and purchased user--product pairs in each evaluation.
@@ -70,7 +70,7 @@ mode on the free tier of Google Colab with two cores, an 8~GB driver and 16
 shuffle partitions. The sampled months and every result table are copied to
 Google Drive, so a lost session does not lose finished work. All results in
 this paper come from one run with one sample, one split and a fixed random
-seed (42); the run took about 92 minutes with the sampled months already
+seed (42); the run took about three hours with the sampled months already
 stored. Runtime is measured on 25\%, 50\%, 75\% and 100\% of the sampled users,
 after one unrecorded warm-up run, for feature building, K-Means and an ALS fit
 with three iterations.
